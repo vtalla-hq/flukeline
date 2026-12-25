@@ -78,9 +78,9 @@ export function parsePlainTable(
     }
     mapping = { ...explicitMapping }
     if (mapping.variants && (mapping.kind === 'returns' || mapping.kind === 'equity')) {
-      variantCols = profiles
-        .filter((p) => p.idx !== mapping.date && !p.isIndex && !p.isBenchmark && p.numRatio >= 0.5)
-        .map((p) => p.idx)
+      const numeric = profiles.filter((p) => p.idx !== mapping.date && !p.isIndex && !p.isBenchmark && p.numRatio >= 0.5)
+      const likely = numeric.filter((p) => !p.isKnownNonVariant)
+      variantCols = (likely.length >= 2 ? likely : numeric).map((p) => p.idx)
       if (!variantCols.includes(mapping.value)) variantCols.unshift(mapping.value)
     }
   } else {

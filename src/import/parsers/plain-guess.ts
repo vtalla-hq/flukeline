@@ -4,12 +4,14 @@ import { ImportError, type DateOrder, type Kind, type Mapping } from '../types'
 
 const BENCHMARK_RE = /^(?:(?:benchmark|bench|bmk|spy|spx|s&p ?500|sp500|qqq|nasdaq|market|mkt|index|asset|underlying|buy ?(?:and|&|n)? ?hold|b&h|bnh|hold(?:ing)?)(?: (?:daily )?(?:ret|returns?|equity|value|curve|pct|%))?)$/i
 const STRATEGY_RE = /\b(?:strategy|strat|system|portfolio|algo)\b/i
+/** Columns that usually sit beside one strategy, rather than being versions of it. */
+const MARKET_LIKE_RE = /ret|chg|change|pct|price|close|signal|weight|market|asset|position|vol/i
 const CUMULATIVE_RE = /^(?:cum|cumulative|running|total) ?(?:.*)?$/i
 const PROFIT_RE = /\b(?:net\s*p&l|net\s*pnl|net\s*profit|realized|pnl|p&l|p\/l|profit)\b/i
 /** Names that can only mean account value, even when the numbers look odd. */
 const ACCOUNT_RE = /\b(?:equity|balance|nav|account|capital|wealth)\b/i
 const NON_VARIANT_ROLE_RE =
-  /^(?:open|high|low|close|adj[\s_-]?close|adjusted[\s_-]?close|volume|vol|vwap|open[\s_-]?interest|oi|bid|ask|drawdown|drawdown[\s_-]?pct|dd|fees?|commission|comm|swap|tax(?:es)?|qty|quantity|size|contracts?|shares?|price|entry[\s_-]?price|exit[\s_-]?price|sl|tp|mae|mfe|etd|bars?|cash|leverage|exposure|positions?|cum(?:ulative)?[\s_-]?.*|benchmark|bench|bmk)$/i
+  /^(?:open|high|low|close|adj[\s_-]?close|adjusted[\s_-]?close|volume|vol|vwap|open[\s_-]?interest|oi|bid|ask|(?:\w+ )*(?:drawdown|dd)(?: (?:pct|%))?|fees?|commission|comm|swap|tax(?:es)?|qty|quantity|size|contracts?|shares?|price|entry[\s_-]?price|exit[\s_-]?price|sl|tp|mae|mfe|etd|bars?|cash|leverage|exposure|positions?|cum(?:ulative)?[\s_-]?.*|benchmark|bench|bmk)$/i
 const INDEX_HEADER_RE = /^(?:|#|id|idx|index|row|no\.?|unnamed:\s*0|bar|step|n)$/i
 const TRADE_HEADER_RE = /\b(?:profit|pnl|p&l|p\/l|realized|gain|loss|trade|entry|exit|side|direction)\b/i
 const EQUITY_HEADER_RE = /\b(?:equity|balance|nav|portfolio|account|capital|wealth|value)\b/i
@@ -233,14 +235,16 @@ export function guessAutoMapping(
     pool[0]!
 
   const head = normHeader(primary.header)
-  const running = CUMULATIVE_RE.test(head) && !ACCOUNT_RE.test(head)
+  // "total" can also mean one day's total. Those keep changing sign; a running total rarely does.
+  const flips = primary.sampleNums.filter((x, i) => i > 0 && x * primary.sampleNums[i - 1]! < 0).length
+  const running = CUMULATIVE_RE.test(head) && !ACCOUNT_RE.test(head) && !(head.startsWith('total') && flips > primary.sampleNums.length * 0.1)
   if (running && PROFIT_RE.test(head)) throw new ImportError('This looks like a running total of profit. Export the profit of each trade, or the account value, instead.')
   const steps = primary.sampleNums.slice(1).map((x, i) => x - primary.sampleNums[i]!)
   // A running return starts near zero. One that starts near 1 is a growth factor, which works as account value.
-  const runningReturn = running && RETURN_HEADER_RE.test(head) && Math.abs(primary.sampleNums[0]!) < (primary.numFmt.hasPercent || medianAbs(steps) > 0.2 ? 50 : 0.5)
+  const runningReturn = running && /ret(?:urns?)?\b/.test(head) && Math.abs(primary.sampleNums[0]!) < (primary.numFmt.hasPercent || medianAbs(steps) > 0.2 ? 50 : 0.5)
 
   let kind: Kind
-  if (runningReturn) kind = 'equity'
+  if (runningReturn || (running && looksLikeEquity(primary.sampleNums))) kind = 'equity'
   else if (hasTradeHeader) kind = 'trades'
   else if (ACCOUNT_RE.test(head) && !RETURN_HEADER_RE.test(head) && primary.sampleNums[0]! > 0 && looksLikeEquity(primary.sampleNums, 0.5)) kind = 'equity'
   else if (EQUITY_HEADER_RE.test(normHeader(primary.header)) && looksLikeEquity(primary.sampleNums)) kind = 'equity'
@@ -258,7 +262,8 @@ export function guessAutoMapping(
     const varCandidates = pool.filter((p) => !p.isKnownNonVariant)
     const named = varCandidates.filter((p) => STRATEGY_RE.test(normHeader(p.header)))
     // "returns, strategy" is a market beside one strategy, not two versions of it.
-    if (named.length === 1 && varCandidates.length <= 3 && varCandidates.length > 1) {
+    const beside = varCandidates.filter((p) => !named.includes(p))
+    if (named.length === 1 && beside.length > 0 && (beside.length <= 2 || beside.every((p) => MARKET_LIKE_RE.test(normHeader(p.header))))) {
       primary = named[0]!
       notes.push(`Judging "${primary.header}" and leaving out ${varCandidates.filter((p) => p !== primary).map((p) => `"${p.header}"`).join(' and ')}.`)
     } else if (varCandidates.length >= 2) {
