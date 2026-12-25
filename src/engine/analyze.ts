@@ -126,3 +126,12 @@ export function analyze(parsed: Parsed, settings: Settings = SETTINGS): Analysis
     variants, settings,
   }
 }
+
+/** Quick re-run of the decision for new assumptions, light enough for a slider. */
+export function rejudge(a: Analysis, s: Pick<Settings, 'tried' | 'similar' | 'prior' | 'edgeScale'>): Ruling & { tries: number; luckLine: number; bar: number } {
+  const tries = a.variants ? Math.max(1, a.variants.separate / a.variants.names.length * Math.max(s.tried, a.variants.names.length)) : separateTries(s.tried, s.similar)
+  const years = a.sample.years - (a.heldEvidence?.years ?? 0), perZ = a.evidence.z > 0 ? a.sharpe / a.evidence.z : 1 / Math.sqrt(years)
+  const held = a.heldEvidence ? { z: a.heldEvidence.z, years: a.heldEvidence.years } : undefined
+  const profit = a.sample.values.reduce((x, y) => x + y, 0) > 0
+  return { ...rule({ z: a.evidence.z, years }, held, a.sample.values.length, profit, tries, s), tries, luckLine: expectedMax(tries) * perZ, bar: zNeeded(years, tries, s.prior, s.edgeScale, REAL_AT) * perZ }
+}

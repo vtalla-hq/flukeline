@@ -1,0 +1,2114 @@
+{
+ "cells": [
+  {
+   "kind": "daily",
+   "world": "calm",
+   "edge": 0,
+   "years": 5,
+   "tried": 1,
+   "runs": 40000,
+   "said": {
+    "real": 14,
+    "maybe": 823,
+    "luck": 39163,
+    "thin": 0
+   },
+   "plain": 1028,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "calm",
+   "edge": 0,
+   "years": 5,
+   "tried": 20,
+   "runs": 8000,
+   "said": {
+    "real": 0,
+    "maybe": 34,
+    "luck": 7966,
+    "thin": 0
+   },
+   "plain": 3191,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "calm",
+   "edge": 0,
+   "years": 5,
+   "tried": 200,
+   "runs": 2000,
+   "said": {
+    "real": 0,
+    "maybe": 0,
+    "luck": 1402,
+    "thin": 598
+   },
+   "plain": 1988,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "fat",
+   "edge": 0,
+   "years": 5,
+   "tried": 1,
+   "runs": 40000,
+   "said": {
+    "real": 8,
+    "maybe": 785,
+    "luck": 39207,
+    "thin": 0
+   },
+   "plain": 968,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "fat",
+   "edge": 0,
+   "years": 5,
+   "tried": 20,
+   "runs": 8000,
+   "said": {
+    "real": 0,
+    "maybe": 37,
+    "luck": 7963,
+    "thin": 0
+   },
+   "plain": 3160,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "fat",
+   "edge": 0,
+   "years": 5,
+   "tried": 200,
+   "runs": 2000,
+   "said": {
+    "real": 0,
+    "maybe": 0,
+    "luck": 1436,
+    "thin": 564
+   },
+   "plain": 1990,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "crash",
+   "edge": 0,
+   "years": 5,
+   "tried": 1,
+   "runs": 40000,
+   "said": {
+    "real": 11,
+    "maybe": 741,
+    "luck": 39248,
+    "thin": 0
+   },
+   "plain": 1193,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "crash",
+   "edge": 0,
+   "years": 5,
+   "tried": 20,
+   "runs": 8000,
+   "said": {
+    "real": 0,
+    "maybe": 29,
+    "luck": 7971,
+    "thin": 0
+   },
+   "plain": 3680,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "crash",
+   "edge": 0,
+   "years": 5,
+   "tried": 200,
+   "runs": 2000,
+   "said": {
+    "real": 0,
+    "maybe": 0,
+    "luck": 1442,
+    "thin": 558
+   },
+   "plain": 1994,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "linked",
+   "edge": 0,
+   "years": 5,
+   "tried": 1,
+   "runs": 40000,
+   "said": {
+    "real": 10,
+    "maybe": 977,
+    "luck": 39013,
+    "thin": 0
+   },
+   "plain": 2199,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "linked",
+   "edge": 0,
+   "years": 5,
+   "tried": 20,
+   "runs": 8000,
+   "said": {
+    "real": 1,
+    "maybe": 67,
+    "luck": 7932,
+    "thin": 0
+   },
+   "plain": 5456,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "linked",
+   "edge": 0,
+   "years": 5,
+   "tried": 200,
+   "runs": 2000,
+   "said": {
+    "real": 0,
+    "maybe": 0,
+    "luck": 1260,
+    "thin": 740
+   },
+   "plain": 2000,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "cluster",
+   "edge": 0,
+   "years": 5,
+   "tried": 1,
+   "runs": 40000,
+   "said": {
+    "real": 4,
+    "maybe": 744,
+    "luck": 39252,
+    "thin": 0
+   },
+   "plain": 956,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "cluster",
+   "edge": 0,
+   "years": 5,
+   "tried": 20,
+   "runs": 8000,
+   "said": {
+    "real": 2,
+    "maybe": 22,
+    "luck": 7976,
+    "thin": 0
+   },
+   "plain": 3214,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "cluster",
+   "edge": 0,
+   "years": 5,
+   "tried": 200,
+   "runs": 2000,
+   "said": {
+    "real": 0,
+    "maybe": 0,
+    "luck": 1507,
+    "thin": 493
+   },
+   "plain": 1986,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "rough",
+   "edge": 0,
+   "years": 5,
+   "tried": 1,
+   "runs": 40000,
+   "said": {
+    "real": 4,
+    "maybe": 711,
+    "luck": 39285,
+    "thin": 0
+   },
+   "plain": 997,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "rough",
+   "edge": 0,
+   "years": 5,
+   "tried": 20,
+   "runs": 8000,
+   "said": {
+    "real": 0,
+    "maybe": 15,
+    "luck": 7985,
+    "thin": 0
+   },
+   "plain": 3182,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "rough",
+   "edge": 0,
+   "years": 5,
+   "tried": 200,
+   "runs": 2000,
+   "said": {
+    "real": 0,
+    "maybe": 0,
+    "luck": 1632,
+    "thin": 368
+   },
+   "plain": 1983,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "rough",
+   "edge": 0,
+   "years": 1,
+   "tried": 1,
+   "runs": 40000,
+   "said": {
+    "real": 0,
+    "maybe": 0,
+    "luck": 20006,
+    "thin": 19994
+   },
+   "plain": 1024,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "rough",
+   "edge": 0,
+   "years": 1,
+   "tried": 200,
+   "runs": 2000,
+   "said": {
+    "real": 0,
+    "maybe": 0,
+    "luck": 1757,
+    "thin": 243
+   },
+   "plain": 1988,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "rough",
+   "edge": 0,
+   "years": 3,
+   "tried": 1,
+   "runs": 40000,
+   "said": {
+    "real": 1,
+    "maybe": 748,
+    "luck": 39251,
+    "thin": 0
+   },
+   "plain": 1054,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "rough",
+   "edge": 0,
+   "years": 3,
+   "tried": 200,
+   "runs": 2000,
+   "said": {
+    "real": 0,
+    "maybe": 0,
+    "luck": 1674,
+    "thin": 326
+   },
+   "plain": 1986,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "rough",
+   "edge": 0,
+   "years": 10,
+   "tried": 1,
+   "runs": 40000,
+   "said": {
+    "real": 7,
+    "maybe": 559,
+    "luck": 39434,
+    "thin": 0
+   },
+   "plain": 1005,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "rough",
+   "edge": 0,
+   "years": 10,
+   "tried": 200,
+   "runs": 2000,
+   "said": {
+    "real": 0,
+    "maybe": 1,
+    "luck": 1999,
+    "thin": 0
+   },
+   "plain": 1989,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "rough",
+   "edge": 0,
+   "years": 0.25,
+   "tried": 1,
+   "runs": 40000,
+   "days": 63,
+   "said": {
+    "real": 0,
+    "maybe": 0,
+    "luck": 19879,
+    "thin": 20121
+   },
+   "plain": 1074,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "rough",
+   "edge": 0.5,
+   "years": 1,
+   "tried": 1,
+   "runs": 4000,
+   "said": {
+    "real": 0,
+    "maybe": 0,
+    "luck": 1018,
+    "thin": 2982
+   },
+   "plain": 465,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "rough",
+   "edge": 0.5,
+   "years": 3,
+   "tried": 1,
+   "runs": 4000,
+   "said": {
+    "real": 18,
+    "maybe": 731,
+    "luck": 3251,
+    "thin": 0
+   },
+   "plain": 881,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "rough",
+   "edge": 0.5,
+   "years": 5,
+   "tried": 1,
+   "runs": 4000,
+   "said": {
+    "real": 63,
+    "maybe": 948,
+    "luck": 2989,
+    "thin": 0
+   },
+   "plain": 1177,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "rough",
+   "edge": 0.5,
+   "years": 10,
+   "tried": 1,
+   "runs": 4000,
+   "said": {
+    "real": 287,
+    "maybe": 1354,
+    "luck": 2359,
+    "thin": 0
+   },
+   "plain": 1904,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "rough",
+   "edge": 1,
+   "years": 1,
+   "tried": 1,
+   "runs": 4000,
+   "said": {
+    "real": 5,
+    "maybe": 0,
+    "luck": 404,
+    "thin": 3591
+   },
+   "plain": 1258,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "rough",
+   "edge": 1,
+   "years": 3,
+   "tried": 1,
+   "runs": 4000,
+   "said": {
+    "real": 352,
+    "maybe": 1825,
+    "luck": 1823,
+    "thin": 0
+   },
+   "plain": 2387,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "rough",
+   "edge": 1,
+   "years": 5,
+   "tried": 1,
+   "runs": 4000,
+   "said": {
+    "real": 980,
+    "maybe": 1877,
+    "luck": 1143,
+    "thin": 0
+   },
+   "plain": 3022,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "rough",
+   "edge": 1,
+   "years": 10,
+   "tried": 1,
+   "runs": 4000,
+   "said": {
+    "real": 2291,
+    "maybe": 1264,
+    "luck": 445,
+    "thin": 0
+   },
+   "plain": 3679,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "rough",
+   "edge": 2,
+   "years": 1,
+   "tried": 1,
+   "runs": 4000,
+   "said": {
+    "real": 191,
+    "maybe": 0,
+    "luck": 63,
+    "thin": 3746
+   },
+   "plain": 3011,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "rough",
+   "edge": 2,
+   "years": 3,
+   "tried": 1,
+   "runs": 4000,
+   "said": {
+    "real": 2608,
+    "maybe": 1103,
+    "luck": 289,
+    "thin": 0
+   },
+   "plain": 3779,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "rough",
+   "edge": 2,
+   "years": 5,
+   "tried": 1,
+   "runs": 4000,
+   "said": {
+    "real": 3406,
+    "maybe": 479,
+    "luck": 115,
+    "thin": 0
+   },
+   "plain": 3922,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "rough",
+   "edge": 2,
+   "years": 10,
+   "tried": 1,
+   "runs": 4000,
+   "said": {
+    "real": 3867,
+    "maybe": 109,
+    "luck": 24,
+    "thin": 0
+   },
+   "plain": 3989,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "rough",
+   "edge": 3,
+   "years": 1,
+   "tried": 1,
+   "runs": 4000,
+   "said": {
+    "real": 1010,
+    "maybe": 0,
+    "luck": 32,
+    "thin": 2958
+   },
+   "plain": 3642,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "rough",
+   "edge": 3,
+   "years": 3,
+   "tried": 1,
+   "runs": 4000,
+   "said": {
+    "real": 3533,
+    "maybe": 389,
+    "luck": 78,
+    "thin": 0
+   },
+   "plain": 3949,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "rough",
+   "edge": 3,
+   "years": 5,
+   "tried": 1,
+   "runs": 4000,
+   "said": {
+    "real": 3825,
+    "maybe": 151,
+    "luck": 24,
+    "thin": 0
+   },
+   "plain": 3990,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "rough",
+   "edge": 3,
+   "years": 10,
+   "tried": 1,
+   "runs": 4000,
+   "said": {
+    "real": 3973,
+    "maybe": 24,
+    "luck": 3,
+    "thin": 0
+   },
+   "plain": 3999,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "rough",
+   "edge": 1,
+   "years": 3,
+   "tried": 100,
+   "runs": 1500,
+   "said": {
+    "real": 1,
+    "maybe": 0,
+    "luck": 861,
+    "thin": 638
+   },
+   "plain": 1458,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "rough",
+   "edge": 1,
+   "years": 5,
+   "tried": 100,
+   "runs": 1500,
+   "said": {
+    "real": 30,
+    "maybe": 0,
+    "luck": 584,
+    "thin": 886
+   },
+   "plain": 1469,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "rough",
+   "edge": 1,
+   "years": 10,
+   "tried": 100,
+   "runs": 1500,
+   "said": {
+    "real": 241,
+    "maybe": 354,
+    "luck": 905,
+    "thin": 0
+   },
+   "plain": 1493,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "rough",
+   "edge": 2,
+   "years": 3,
+   "tried": 100,
+   "runs": 1500,
+   "said": {
+    "real": 257,
+    "maybe": 0,
+    "luck": 197,
+    "thin": 1046
+   },
+   "plain": 1492,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "rough",
+   "edge": 2,
+   "years": 5,
+   "tried": 100,
+   "runs": 1500,
+   "said": {
+    "real": 807,
+    "maybe": 0,
+    "luck": 68,
+    "thin": 625
+   },
+   "plain": 1499,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "rough",
+   "edge": 2,
+   "years": 10,
+   "tried": 100,
+   "runs": 1500,
+   "said": {
+    "real": 1294,
+    "maybe": 114,
+    "luck": 92,
+    "thin": 0
+   },
+   "plain": 1500,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "rough",
+   "edge": 3,
+   "years": 3,
+   "tried": 100,
+   "runs": 1500,
+   "said": {
+    "real": 876,
+    "maybe": 0,
+    "luck": 53,
+    "thin": 571
+   },
+   "plain": 1497,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "rough",
+   "edge": 3,
+   "years": 5,
+   "tried": 100,
+   "runs": 1500,
+   "said": {
+    "real": 1283,
+    "maybe": 0,
+    "luck": 29,
+    "thin": 188
+   },
+   "plain": 1500,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "rough",
+   "edge": 3,
+   "years": 10,
+   "tried": 100,
+   "runs": 1500,
+   "said": {
+    "real": 1447,
+    "maybe": 32,
+    "luck": 21,
+    "thin": 0
+   },
+   "plain": 1500,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "calm",
+   "edge": 2,
+   "years": 5,
+   "tried": 1,
+   "runs": 4000,
+   "said": {
+    "real": 3191,
+    "maybe": 776,
+    "luck": 33,
+    "thin": 0
+   },
+   "plain": 3976,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "fat",
+   "edge": 2,
+   "years": 5,
+   "tried": 1,
+   "runs": 4000,
+   "said": {
+    "real": 3087,
+    "maybe": 862,
+    "luck": 51,
+    "thin": 0
+   },
+   "plain": 3974,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "crash",
+   "edge": 2,
+   "years": 5,
+   "tried": 1,
+   "runs": 4000,
+   "said": {
+    "real": 2541,
+    "maybe": 1369,
+    "luck": 90,
+    "thin": 0
+   },
+   "plain": 3952,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "linked",
+   "edge": 2,
+   "years": 5,
+   "tried": 1,
+   "runs": 4000,
+   "said": {
+    "real": 2148,
+    "maybe": 1641,
+    "luck": 211,
+    "thin": 0
+   },
+   "plain": 3921,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "cluster",
+   "edge": 2,
+   "years": 5,
+   "tried": 1,
+   "runs": 4000,
+   "said": {
+    "real": 3209,
+    "maybe": 690,
+    "luck": 101,
+    "thin": 0
+   },
+   "plain": 3925,
+   "wrongPick": 0
+  },
+  {
+   "kind": "daily",
+   "world": "rough",
+   "edge": 2,
+   "years": 5,
+   "tried": 1,
+   "runs": 4000,
+   "said": {
+    "real": 3389,
+    "maybe": 481,
+    "luck": 130,
+    "thin": 0
+   },
+   "plain": 3908,
+   "wrongPick": 0
+  },
+  {
+   "kind": "similar",
+   "edge": 0,
+   "years": 5,
+   "tried": 100,
+   "runs": 3000,
+   "told": false,
+   "said": {
+    "real": 0,
+    "maybe": 0,
+    "luck": 2812,
+    "thin": 188
+   },
+   "plain": 724
+  },
+  {
+   "kind": "similar",
+   "edge": 0,
+   "years": 5,
+   "tried": 100,
+   "runs": 3000,
+   "told": true,
+   "said": {
+    "real": 0,
+    "maybe": 26,
+    "luck": 2974,
+    "thin": 0
+   },
+   "plain": 703
+  },
+  {
+   "kind": "similar",
+   "edge": 2,
+   "years": 5,
+   "tried": 100,
+   "runs": 3000,
+   "told": false,
+   "said": {
+    "real": 2271,
+    "maybe": 0,
+    "luck": 64,
+    "thin": 665
+   },
+   "plain": 2984
+  },
+  {
+   "kind": "similar",
+   "edge": 2,
+   "years": 5,
+   "tried": 100,
+   "runs": 3000,
+   "told": true,
+   "said": {
+    "real": 2516,
+    "maybe": 312,
+    "luck": 172,
+    "thin": 0
+   },
+   "plain": 2985
+  },
+  {
+   "kind": "trades",
+   "world": "fat",
+   "edge": 0,
+   "trades": 40,
+   "runs": 40000,
+   "said": {
+    "real": 0,
+    "maybe": 0,
+    "luck": 20049,
+    "thin": 19951
+   },
+   "plain": 1094
+  },
+  {
+   "kind": "trades",
+   "world": "fat",
+   "edge": 2,
+   "trades": 40,
+   "runs": 4000,
+   "said": {
+    "real": 0,
+    "maybe": 0,
+    "luck": 391,
+    "thin": 3609
+   },
+   "plain": 1128
+  },
+  {
+   "kind": "trades",
+   "world": "fat",
+   "edge": 0,
+   "trades": 100,
+   "runs": 40000,
+   "said": {
+    "real": 0,
+    "maybe": 0,
+    "luck": 20026,
+    "thin": 19974
+   },
+   "plain": 1054
+  },
+  {
+   "kind": "trades",
+   "world": "fat",
+   "edge": 2,
+   "trades": 100,
+   "runs": 4000,
+   "said": {
+    "real": 1,
+    "maybe": 0,
+    "luck": 100,
+    "thin": 3899
+   },
+   "plain": 2174
+  },
+  {
+   "kind": "trades",
+   "world": "fat",
+   "edge": 0,
+   "trades": 300,
+   "runs": 40000,
+   "said": {
+    "real": 1,
+    "maybe": 734,
+    "luck": 39265,
+    "thin": 0
+   },
+   "plain": 1007
+  },
+  {
+   "kind": "trades",
+   "world": "fat",
+   "edge": 2,
+   "trades": 300,
+   "runs": 4000,
+   "said": {
+    "real": 1073,
+    "maybe": 2476,
+    "luck": 451,
+    "thin": 0
+   },
+   "plain": 3738
+  },
+  {
+   "kind": "trades",
+   "world": "fat",
+   "edge": 0,
+   "trades": 1000,
+   "runs": 40000,
+   "said": {
+    "real": 7,
+    "maybe": 611,
+    "luck": 39382,
+    "thin": 0
+   },
+   "plain": 977
+  },
+  {
+   "kind": "trades",
+   "world": "fat",
+   "edge": 2,
+   "trades": 1000,
+   "runs": 4000,
+   "said": {
+    "real": 3925,
+    "maybe": 71,
+    "luck": 4,
+    "thin": 0
+   },
+   "plain": 4000
+  },
+  {
+   "kind": "trades",
+   "world": "crash",
+   "edge": 0,
+   "trades": 40,
+   "runs": 40000,
+   "said": {
+    "real": 0,
+    "maybe": 0,
+    "luck": 19039,
+    "thin": 20961
+   },
+   "plain": 2278
+  },
+  {
+   "kind": "trades",
+   "world": "crash",
+   "edge": 2,
+   "trades": 40,
+   "runs": 4000,
+   "said": {
+    "real": 0,
+    "maybe": 0,
+    "luck": 432,
+    "thin": 3568
+   },
+   "plain": 1420
+  },
+  {
+   "kind": "trades",
+   "world": "crash",
+   "edge": 0,
+   "trades": 100,
+   "runs": 40000,
+   "said": {
+    "real": 0,
+    "maybe": 0,
+    "luck": 19485,
+    "thin": 20515
+   },
+   "plain": 1857
+  },
+  {
+   "kind": "trades",
+   "world": "crash",
+   "edge": 2,
+   "trades": 100,
+   "runs": 4000,
+   "said": {
+    "real": 20,
+    "maybe": 0,
+    "luck": 102,
+    "thin": 3878
+   },
+   "plain": 2223
+  },
+  {
+   "kind": "trades",
+   "world": "crash",
+   "edge": 0,
+   "trades": 300,
+   "runs": 40000,
+   "said": {
+    "real": 10,
+    "maybe": 820,
+    "luck": 39170,
+    "thin": 0
+   },
+   "plain": 1542
+  },
+  {
+   "kind": "trades",
+   "world": "crash",
+   "edge": 2,
+   "trades": 300,
+   "runs": 4000,
+   "said": {
+    "real": 460,
+    "maybe": 2668,
+    "luck": 872,
+    "thin": 0
+   },
+   "plain": 3639
+  },
+  {
+   "kind": "trades",
+   "world": "crash",
+   "edge": 0,
+   "trades": 1000,
+   "runs": 40000,
+   "said": {
+    "real": 10,
+    "maybe": 633,
+    "luck": 39357,
+    "thin": 0
+   },
+   "plain": 1295
+  },
+  {
+   "kind": "trades",
+   "world": "crash",
+   "edge": 2,
+   "trades": 1000,
+   "runs": 4000,
+   "said": {
+    "real": 3788,
+    "maybe": 211,
+    "luck": 1,
+    "thin": 0
+   },
+   "plain": 4000
+  },
+  {
+   "kind": "held",
+   "edge": 0,
+   "years": 5,
+   "heldYears": 2,
+   "tried": 100,
+   "runs": 2000,
+   "said": {
+    "real": 0,
+    "maybe": 4,
+    "luck": 1996,
+    "thin": 0
+   },
+   "plain": 0
+  },
+  {
+   "kind": "held",
+   "edge": 1,
+   "years": 5,
+   "heldYears": 2,
+   "tried": 100,
+   "runs": 2000,
+   "said": {
+    "real": 139,
+    "maybe": 346,
+    "luck": 1515,
+    "thin": 0
+   },
+   "plain": 0
+  },
+  {
+   "kind": "held",
+   "edge": 2,
+   "years": 5,
+   "heldYears": 2,
+   "tried": 100,
+   "runs": 2000,
+   "said": {
+    "real": 1600,
+    "maybe": 225,
+    "luck": 175,
+    "thin": 0
+   },
+   "plain": 0
+  },
+  {
+   "kind": "mix",
+   "share": 0.1,
+   "runs": 5000,
+   "said": {
+    "real": 35,
+    "maybe": 60,
+    "luck": 3979,
+    "thin": 926
+   },
+   "plain": 0,
+   "bins": [
+    {
+     "n": 35,
+     "luck": 0,
+     "stated": 0.6101445192379243
+    },
+    {
+     "n": 6,
+     "luck": 1,
+     "stated": 0.919358162254085
+    },
+    {
+     "n": 14,
+     "luck": 2,
+     "stated": 3.294329508083864
+    },
+    {
+     "n": 6,
+     "luck": 1,
+     "stated": 2.110682964718932
+    },
+    {
+     "n": 13,
+     "luck": 6,
+     "stated": 5.914114735109754
+    },
+    {
+     "n": 21,
+     "luck": 14,
+     "stated": 11.428802846403467
+    },
+    {
+     "n": 27,
+     "luck": 17,
+     "stated": 17.901655869196478
+    },
+    {
+     "n": 89,
+     "luck": 57,
+     "stated": 67.57990319409585
+    },
+    {
+     "n": 331,
+     "luck": 283,
+     "stated": 286.1975390470137
+    },
+    {
+     "n": 4458,
+     "luck": 4321,
+     "stated": 4334.368891218995
+    }
+   ],
+   "real": {
+    "n": 35,
+    "luck": 0
+   }
+  },
+  {
+   "kind": "mix",
+   "share": 0.1,
+   "runs": 5000,
+   "said": {
+    "real": 34,
+    "maybe": 76,
+    "luck": 3925,
+    "thin": 965
+   },
+   "plain": 0,
+   "bins": [
+    {
+     "n": 34,
+     "luck": 0,
+     "stated": 0.925245588824881
+    },
+    {
+     "n": 8,
+     "luck": 1,
+     "stated": 1.1471844177395976
+    },
+    {
+     "n": 10,
+     "luck": 0,
+     "stated": 2.4236955258960866
+    },
+    {
+     "n": 13,
+     "luck": 3,
+     "stated": 4.636139624560628
+    },
+    {
+     "n": 15,
+     "luck": 5,
+     "stated": 6.773431384719798
+    },
+    {
+     "n": 19,
+     "luck": 13,
+     "stated": 10.618410455644343
+    },
+    {
+     "n": 38,
+     "luck": 20,
+     "stated": 25.144003124133132
+    },
+    {
+     "n": 102,
+     "luck": 75,
+     "stated": 77.2829285787044
+    },
+    {
+     "n": 344,
+     "luck": 290,
+     "stated": 297.2975520964293
+    },
+    {
+     "n": 4417,
+     "luck": 4292,
+     "stated": 4292.565390517979
+    }
+   ],
+   "real": {
+    "n": 34,
+    "luck": 0
+   }
+  },
+  {
+   "kind": "mix",
+   "share": 0.1,
+   "runs": 5000,
+   "said": {
+    "real": 42,
+    "maybe": 66,
+    "luck": 3923,
+    "thin": 969
+   },
+   "plain": 0,
+   "bins": [
+    {
+     "n": 42,
+     "luck": 0,
+     "stated": 0.8091753347105981
+    },
+    {
+     "n": 8,
+     "luck": 0,
+     "stated": 1.0969989231702668
+    },
+    {
+     "n": 5,
+     "luck": 0,
+     "stated": 1.3322777956358185
+    },
+    {
+     "n": 6,
+     "luck": 1,
+     "stated": 2.1818790219267363
+    },
+    {
+     "n": 14,
+     "luck": 5,
+     "stated": 6.2922785261308505
+    },
+    {
+     "n": 22,
+     "luck": 11,
+     "stated": 12.182907535678524
+    },
+    {
+     "n": 31,
+     "luck": 17,
+     "stated": 20.387847881769112
+    },
+    {
+     "n": 84,
+     "luck": 56,
+     "stated": 63.358037315853565
+    },
+    {
+     "n": 308,
+     "luck": 260,
+     "stated": 266.12736607134667
+    },
+    {
+     "n": 4480,
+     "luck": 4315,
+     "stated": 4350.615006308559
+    }
+   ],
+   "real": {
+    "n": 42,
+    "luck": 0
+   }
+  },
+  {
+   "kind": "mix",
+   "share": 0.1,
+   "runs": 5000,
+   "said": {
+    "real": 46,
+    "maybe": 58,
+    "luck": 3925,
+    "thin": 971
+   },
+   "plain": 0,
+   "bins": [
+    {
+     "n": 46,
+     "luck": 0,
+     "stated": 0.5482350411177687
+    },
+    {
+     "n": 11,
+     "luck": 0,
+     "stated": 1.8168819397071108
+    },
+    {
+     "n": 7,
+     "luck": 0,
+     "stated": 1.9130858267728221
+    },
+    {
+     "n": 5,
+     "luck": 2,
+     "stated": 1.7471418445114946
+    },
+    {
+     "n": 14,
+     "luck": 4,
+     "stated": 6.119420711826257
+    },
+    {
+     "n": 11,
+     "luck": 5,
+     "stated": 6.0148287616865845
+    },
+    {
+     "n": 38,
+     "luck": 14,
+     "stated": 25.20678357173104
+    },
+    {
+     "n": 92,
+     "luck": 71,
+     "stated": 69.80587161830707
+    },
+    {
+     "n": 342,
+     "luck": 280,
+     "stated": 295.55822600353156
+    },
+    {
+     "n": 4434,
+     "luck": 4309,
+     "stated": 4308.526794453802
+    }
+   ],
+   "real": {
+    "n": 46,
+    "luck": 0
+   }
+  },
+  {
+   "kind": "mix",
+   "share": 0.1,
+   "runs": 5000,
+   "said": {
+    "real": 33,
+    "maybe": 80,
+    "luck": 3943,
+    "thin": 944
+   },
+   "plain": 0,
+   "bins": [
+    {
+     "n": 33,
+     "luck": 0,
+     "stated": 0.44460173971604633
+    },
+    {
+     "n": 10,
+     "luck": 2,
+     "stated": 1.6704987482294325
+    },
+    {
+     "n": 15,
+     "luck": 2,
+     "stated": 3.816049527364922
+    },
+    {
+     "n": 11,
+     "luck": 2,
+     "stated": 3.845086779667959
+    },
+    {
+     "n": 13,
+     "luck": 4,
+     "stated": 5.686485596626395
+    },
+    {
+     "n": 17,
+     "luck": 8,
+     "stated": 9.540903989717451
+    },
+    {
+     "n": 42,
+     "luck": 21,
+     "stated": 27.30513061264354
+    },
+    {
+     "n": 73,
+     "luck": 51,
+     "stated": 55.00863663920963
+    },
+    {
+     "n": 305,
+     "luck": 253,
+     "stated": 262.94146700112424
+    },
+    {
+     "n": 4481,
+     "luck": 4327,
+     "stated": 4354.116057079069
+    }
+   ],
+   "real": {
+    "n": 33,
+    "luck": 0
+   }
+  },
+  {
+   "kind": "mix",
+   "share": 0.1,
+   "runs": 5000,
+   "said": {
+    "real": 57,
+    "maybe": 69,
+    "luck": 3969,
+    "thin": 905
+   },
+   "plain": 0,
+   "bins": [
+    {
+     "n": 57,
+     "luck": 1,
+     "stated": 1.1755483262289714
+    },
+    {
+     "n": 10,
+     "luck": 2,
+     "stated": 1.4505794016784253
+    },
+    {
+     "n": 14,
+     "luck": 3,
+     "stated": 3.541042056065952
+    },
+    {
+     "n": 8,
+     "luck": 3,
+     "stated": 2.6756104114473476
+    },
+    {
+     "n": 9,
+     "luck": 4,
+     "stated": 4.192366396049134
+    },
+    {
+     "n": 21,
+     "luck": 14,
+     "stated": 11.647682939999376
+    },
+    {
+     "n": 33,
+     "luck": 21,
+     "stated": 21.400257119096207
+    },
+    {
+     "n": 75,
+     "luck": 57,
+     "stated": 56.88407776135775
+    },
+    {
+     "n": 321,
+     "luck": 268,
+     "stated": 277.2382869671893
+    },
+    {
+     "n": 4452,
+     "luck": 4308,
+     "stated": 4328.181269509208
+    }
+   ],
+   "real": {
+    "n": 57,
+    "luck": 1
+   }
+  },
+  {
+   "kind": "mix",
+   "share": 0.02,
+   "runs": 5000,
+   "said": {
+    "real": 8,
+    "maybe": 33,
+    "luck": 4031,
+    "thin": 928
+   },
+   "plain": 0,
+   "bins": [
+    {
+     "n": 8,
+     "luck": 0,
+     "stated": 0.0975403587964408
+    },
+    {
+     "n": 3,
+     "luck": 0,
+     "stated": 0.3858923576327379
+    },
+    {
+     "n": 2,
+     "luck": 2,
+     "stated": 0.4295921108159187
+    },
+    {
+     "n": 3,
+     "luck": 1,
+     "stated": 1.1094371932596485
+    },
+    {
+     "n": 6,
+     "luck": 4,
+     "stated": 2.77617057853771
+    },
+    {
+     "n": 11,
+     "luck": 11,
+     "stated": 5.9834606229930705
+    },
+    {
+     "n": 25,
+     "luck": 23,
+     "stated": 16.74371409559997
+    },
+    {
+     "n": 74,
+     "luck": 69,
+     "stated": 56.265084540754124
+    },
+    {
+     "n": 315,
+     "luck": 308,
+     "stated": 273.518473923847
+    },
+    {
+     "n": 4553,
+     "luck": 4530,
+     "stated": 4422.999714416479
+    }
+   ],
+   "real": {
+    "n": 8,
+    "luck": 0
+   }
+  },
+  {
+   "kind": "mix",
+   "share": 0.02,
+   "runs": 5000,
+   "said": {
+    "real": 10,
+    "maybe": 29,
+    "luck": 4041,
+    "thin": 920
+   },
+   "plain": 0,
+   "bins": [
+    {
+     "n": 10,
+     "luck": 0,
+     "stated": 0.1878763422495136
+    },
+    {
+     "n": 3,
+     "luck": 2,
+     "stated": 0.40686663267433976
+    },
+    {
+     "n": 4,
+     "luck": 1,
+     "stated": 0.9830486579442508
+    },
+    {
+     "n": 5,
+     "luck": 2,
+     "stated": 1.7541443003336799
+    },
+    {
+     "n": 11,
+     "luck": 8,
+     "stated": 5.074145759940094
+    },
+    {
+     "n": 4,
+     "luck": 3,
+     "stated": 2.2663062163161705
+    },
+    {
+     "n": 24,
+     "luck": 22,
+     "stated": 15.803985297169179
+    },
+    {
+     "n": 68,
+     "luck": 65,
+     "stated": 51.94717090306225
+    },
+    {
+     "n": 285,
+     "luck": 278,
+     "stated": 247.1707659328348
+    },
+    {
+     "n": 4586,
+     "luck": 4556,
+     "stated": 4460.612637117835
+    }
+   ],
+   "real": {
+    "n": 10,
+    "luck": 0
+   }
+  },
+  {
+   "kind": "mix",
+   "share": 0.02,
+   "runs": 5000,
+   "said": {
+    "real": 8,
+    "maybe": 47,
+    "luck": 4030,
+    "thin": 915
+   },
+   "plain": 0,
+   "bins": [
+    {
+     "n": 8,
+     "luck": 0,
+     "stated": 0.08962319656179776
+    },
+    {
+     "n": 6,
+     "luck": 3,
+     "stated": 1.0023874559942083
+    },
+    {
+     "n": 5,
+     "luck": 2,
+     "stated": 1.264168765897848
+    },
+    {
+     "n": 8,
+     "luck": 6,
+     "stated": 2.7892112434720087
+    },
+    {
+     "n": 6,
+     "luck": 3,
+     "stated": 2.6386167109540626
+    },
+    {
+     "n": 13,
+     "luck": 13,
+     "stated": 7.237069286409598
+    },
+    {
+     "n": 21,
+     "luck": 17,
+     "stated": 13.761837148628414
+    },
+    {
+     "n": 96,
+     "luck": 84,
+     "stated": 72.91464776105343
+    },
+    {
+     "n": 335,
+     "luck": 327,
+     "stated": 290.2885743281788
+    },
+    {
+     "n": 4502,
+     "luck": 4477,
+     "stated": 4375.583773012719
+    }
+   ],
+   "real": {
+    "n": 8,
+    "luck": 0
+   }
+  },
+  {
+   "kind": "mix",
+   "share": 0.02,
+   "runs": 5000,
+   "said": {
+    "real": 4,
+    "maybe": 31,
+    "luck": 4071,
+    "thin": 894
+   },
+   "plain": 0,
+   "bins": [
+    {
+     "n": 4,
+     "luck": 0,
+     "stated": 0.03528879810955288
+    },
+    {
+     "n": 1,
+     "luck": 1,
+     "stated": 0.1599395717133326
+    },
+    {
+     "n": 4,
+     "luck": 1,
+     "stated": 0.9376733679240717
+    },
+    {
+     "n": 7,
+     "luck": 4,
+     "stated": 2.4109305764889863
+    },
+    {
+     "n": 6,
+     "luck": 5,
+     "stated": 2.723607807619665
+    },
+    {
+     "n": 8,
+     "luck": 7,
+     "stated": 4.4039380666892765
+    },
+    {
+     "n": 23,
+     "luck": 20,
+     "stated": 15.059810117923535
+    },
+    {
+     "n": 53,
+     "luck": 47,
+     "stated": 40.27953024598127
+    },
+    {
+     "n": 294,
+     "luck": 284,
+     "stated": 253.58836557859973
+    },
+    {
+     "n": 4600,
+     "luck": 4573,
+     "stated": 4470.4233042705055
+    }
+   ],
+   "real": {
+    "n": 4,
+    "luck": 0
+   }
+  },
+  {
+   "kind": "mix",
+   "share": 0.02,
+   "runs": 5000,
+   "said": {
+    "real": 11,
+    "maybe": 48,
+    "luck": 4037,
+    "thin": 904
+   },
+   "plain": 0,
+   "bins": [
+    {
+     "n": 11,
+     "luck": 0,
+     "stated": 0.1596477812296282
+    },
+    {
+     "n": 3,
+     "luck": 1,
+     "stated": 0.47632600353092597
+    },
+    {
+     "n": 5,
+     "luck": 4,
+     "stated": 1.2001190932904766
+    },
+    {
+     "n": 4,
+     "luck": 3,
+     "stated": 1.497041126257915
+    },
+    {
+     "n": 7,
+     "luck": 6,
+     "stated": 3.160949394577986
+    },
+    {
+     "n": 13,
+     "luck": 9,
+     "stated": 7.203133702385397
+    },
+    {
+     "n": 29,
+     "luck": 28,
+     "stated": 18.982747633655315
+    },
+    {
+     "n": 73,
+     "luck": 69,
+     "stated": 55.189891758269
+    },
+    {
+     "n": 292,
+     "luck": 289,
+     "stated": 252.4512121156944
+    },
+    {
+     "n": 4563,
+     "luck": 4536,
+     "stated": 4435.056430929428
+    }
+   ],
+   "real": {
+    "n": 11,
+    "luck": 0
+   }
+  },
+  {
+   "kind": "mix",
+   "share": 0.02,
+   "runs": 5000,
+   "said": {
+    "real": 19,
+    "maybe": 51,
+    "luck": 4035,
+    "thin": 895
+   },
+   "plain": 0,
+   "bins": [
+    {
+     "n": 19,
+     "luck": 0,
+     "stated": 0.5520105496804297
+    },
+    {
+     "n": 4,
+     "luck": 1,
+     "stated": 0.6749160893678066
+    },
+    {
+     "n": 2,
+     "luck": 0,
+     "stated": 0.5258391073327537
+    },
+    {
+     "n": 4,
+     "luck": 3,
+     "stated": 1.3806871378992678
+    },
+    {
+     "n": 13,
+     "luck": 10,
+     "stated": 5.965136017655274
+    },
+    {
+     "n": 12,
+     "luck": 11,
+     "stated": 6.68762591297864
+    },
+    {
+     "n": 30,
+     "luck": 27,
+     "stated": 19.69139621892783
+    },
+    {
+     "n": 48,
+     "luck": 47,
+     "stated": 36.488370610422336
+    },
+    {
+     "n": 321,
+     "luck": 314,
+     "stated": 277.97978264657627
+    },
+    {
+     "n": 4547,
+     "luck": 4519,
+     "stated": 4422.178167648969
+    }
+   ],
+   "real": {
+    "n": 19,
+    "luck": 0
+   }
+  },
+  {
+   "kind": "upload",
+   "edge": 0,
+   "years": 3,
+   "versions": 20,
+   "rho": 0,
+   "runs": 400,
+   "said": {
+    "real": 0,
+    "maybe": 0,
+    "luck": 241,
+    "thin": 159
+   },
+   "plain": 0,
+   "spaHits": 24,
+   "pbo": 0.5005714285714288
+  },
+  {
+   "kind": "upload",
+   "edge": 0,
+   "years": 3,
+   "versions": 20,
+   "rho": 0.8,
+   "runs": 400,
+   "said": {
+    "real": 0,
+    "maybe": 0,
+    "luck": 216,
+    "thin": 184
+   },
+   "plain": 0,
+   "spaHits": 23,
+   "pbo": 0.4993571428571428
+  },
+  {
+   "kind": "upload",
+   "edge": 2,
+   "years": 3,
+   "versions": 20,
+   "rho": 0,
+   "runs": 400,
+   "said": {
+    "real": 26,
+    "maybe": 0,
+    "luck": 31,
+    "thin": 343
+   },
+   "plain": 0,
+   "spaHits": 289,
+   "pbo": 0.16942857142857157
+  },
+  {
+   "kind": "upload",
+   "edge": 2,
+   "years": 3,
+   "versions": 20,
+   "rho": 0.8,
+   "runs": 400,
+   "said": {
+    "real": 289,
+    "maybe": 0,
+    "luck": 1,
+    "thin": 110
+   },
+   "plain": 0,
+   "spaHits": 389,
+   "pbo": 0.500035714285714
+  }
+ ]
+}
