@@ -3,7 +3,7 @@
  * `npm run calibrate` runs every cell in parallel and rewrites src/data/calibration.json.
  */
 import { spawn } from 'node:child_process'
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { availableParallelism } from 'node:os'
 import { rule, type Verdict } from '../src/engine/analyze'
 import { DEFAULTS, separateTries } from '../src/engine/luck'
@@ -14,6 +14,7 @@ import { evidence, moments } from '../src/engine/stats'
 
 type Job =
   | { kind: 'daily'; world: World; edge: number; years: number; tried: number; runs: number; days?: number }
+  | { kind: 'slow'; per: number; edge: number; years: number; runs: number }
   | { kind: 'similar'; edge: number; years: number; tried: number; runs: number; told: boolean }
   | { kind: 'trades'; world: World; edge: number; trades: number; runs: number }
   | { kind: 'held'; edge: number; years: number; heldYears: number; tried: number; runs: number }
@@ -22,12 +23,13 @@ type Job =
 
 const worlds = Object.keys(WORLDS) as World[]
 const jobs: Job[] = [
-  ...worlds.flatMap(world => [[1, 40000], [20, 8000], [200, 2000]].map(([tried, runs]) => ({ kind: 'daily' as const, world, edge: 0, years: 5, tried: tried!, runs: runs! }))),
+  ...worlds.flatMap(world => [[1, 40000], [20, 8000], [200, world === 'regime' ? 6000 : 2000]].map(([tried, runs]) => ({ kind: 'daily' as const, world, edge: 0, years: 5, tried: tried!, runs: runs! }))),
   ...[1, 3, 10].flatMap(years => [[1, 40000], [200, 2000]].map(([tried, runs]) => ({ kind: 'daily' as const, world: 'rough' as const, edge: 0, years, tried: tried!, runs: runs! }))),
   { kind: 'daily', world: 'rough', edge: 0, years: 0.25, tried: 1, runs: 40000, days: 63 },
   ...[0.5, 1, 2, 3].flatMap(edge => [1, 3, 5, 10].map(years => ({ kind: 'daily' as const, world: 'rough' as const, edge, years, tried: 1, runs: 4000 }))),
   ...[1, 2, 3].flatMap(edge => [3, 5, 10].map(years => ({ kind: 'daily' as const, world: 'rough' as const, edge, years, tried: 100, runs: 1500 }))),
   ...worlds.map(world => ({ kind: 'daily' as const, world, edge: 2, years: 5, tried: 1, runs: 4000 })),
+  ...[52, 12].flatMap(per => [5, 10].flatMap(years => [[0, 40000], [2, 4000]].map(([edge, runs]) => ({ kind: 'slow' as const, per, edge: edge!, years, runs: runs! })))),
   ...[0, 2].flatMap(edge => [false, true].map(told => ({ kind: 'similar' as const, edge, years: 5, tried: 100, runs: 3000, told }))),
   ...(['fat', 'crash'] as const).flatMap(world => [40, 100, 300, 1000].flatMap(trades => [[0, 40000], [2, 4000]].map(([edge, runs]) => ({ kind: 'trades' as const, world, edge: edge!, trades, runs: runs! })))),
   ...[0, 1, 2].map(edge => ({ kind: 'held' as const, edge, years: 5, heldYears: 2, tried: 100, runs: 2000 })),
@@ -61,6 +63,16 @@ function run(job: Job, seed: number) {
     }
     return { ...base(), wrongPick }
   }
+  if (job.kind === 'slow') {
+    // Weekly or monthly results instead of daily ones.
+    const n = job.per * job.years
+    for (let k = 0; k < job.runs; k++) {
+      const x = noise('fat', n, r, z).map(v => v + job.edge / Math.sqrt(job.per)), m = moments(x)
+      said[judge(x, m, job.years, 1).verdict]++
+      if (m.sharpe * Math.sqrt(n) > 1.96) plain++
+    }
+    return base()
+  }
   if (job.kind === 'similar') {
     const n = job.years * 252, rho = 0.8
     for (let k = 0; k < job.runs; k++) {
@@ -90,7 +102,7 @@ function run(job: Job, seed: number) {
   }
   if (job.kind === 'mix') {
     // Bins of the stated chance of luck, and how often it really was luck.
-    const bins = Array.from({ length: 10 }, () => ({ n: 0, luck: 0, stated: 0 })), real = { n: 0, luck: 0 }
+    const bins = Array.from({ length: 10 }, () => ({ n: 0, luck: 0, stated: 0 })), real = { n: 0, luck: 0, spells: 0 }
     for (let k = 0; k < job.runs; k++) {
       const years = [1, 2, 3, 5, 8, 10][Math.floor(r() * 6)]!, tried = [1, 1, 3, 10, 30, 100][Math.floor(r() * 6)]!, world = worlds[Math.floor(r() * worlds.length)]!
       const edge = r() < job.share ? Math.abs(z()) : 0
@@ -98,7 +110,7 @@ function run(job: Job, seed: number) {
       said[v.verdict]++
       const b = bins[Math.min(9, Math.floor(v.chance * 10))]!
       b.n++; b.stated += v.chance; if (isLuck) b.luck++
-      if (v.verdict === 'real') { real.n++; if (isLuck) real.luck++ }
+      if (v.verdict === 'real') { real.n++; if (isLuck) { real.luck++; if (world === 'regime') real.spells++ } }
     }
     return { ...base(), bins, real }
   }
@@ -117,7 +129,9 @@ function run(job: Job, seed: number) {
 
 const at = process.argv.indexOf('--cell')
 if (at > 0) { const i = Number(process.argv[at + 1]); console.log('@@' + JSON.stringify(run(jobs[i]!, 1000 + i * 7919))) } else {
-  const out: unknown[] = [], todo = jobs.map((_, i) => i)
+  // `npm run calibrate -- --only mix` redoes one kind and keeps the rest.
+  const only = process.argv[process.argv.indexOf('--only') + 1], some = process.argv.includes('--only')
+  const out: unknown[] = some ? JSON.parse(readFileSync('src/data/calibration.json', 'utf8')).cells : [], todo = jobs.map((_, i) => i).filter(i => !some || jobs[i]!.kind === only)
   // Slowest first, so the last core doesn't end up waiting on one long job.
   const cost = (j: Job) => j.runs * ('tried' in j ? j.tried : j.kind === 'mix' ? 24 : j.kind === 'upload' ? 400 : 1) * ('years' in j ? j.years : j.kind === 'trades' ? j.trades / 252 : 5)
   todo.sort((a, b) => cost(jobs[b]!) - cost(jobs[a]!))
