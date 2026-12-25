@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "calibrate": "vite-node scripts/calibrate.ts"
+    "calibrate": "rolldown scripts/calibrate.ts --platform node --file node_modules/.cache/calibrate.mjs && node node_modules/.cache/calibrate.mjs"
   },
   "dependencies": {
     "@fontsource-variable/familjen-grotesk": "^5.3.1",

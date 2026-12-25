@@ -1,0 +1,127 @@
+import type { Parsed, Trade } from '../import/types'
+
+const DAY = 86_400_000, YEAR = 365.25 * DAY
+export type Every = 'day' | 'week' | 'month' | 'trade'
+export const PER_YEAR: Record<Every, number> = { day: 252, week: 52, month: 12, trade: 100 }
+
+export interface Options {
+  /** What one row is, when the file has no dates. */
+  every: Every
+  /** Trades a year, when trades have no dates. */
+  tradesPerYear: number
+  /** Extra cost for each trade, in the trade's own unit (money, or a fraction of the position). */
+  costPerTrade: number
+  /** Extra yearly cost as a fraction, for daily returns and equity curves. */
+  costPerYear: number
+  /** Yearly return you could have had by just holding, as a fraction. */
+  hurdle: number
+}
+export const NO_EXTRAS: Options = { every: 'day', tradesPerYear: 100, costPerTrade: 0, costPerYear: 0, hurdle: 0 }
+
+/** Evenly judged observations: one per period, or one per day with trades. */
+export interface Sample {
+  values: number[]
+  times: number[] | null
+  /** Trades inside each observation. All ones for returns and equity. */
+  counts: number[]
+  unit: 'fraction' | 'money'
+  years: number
+  /** False when the length is a guess because there are no dates. */
+  dated: boolean
+  every: Every
+  /** Net result of each trade, in file order, when there are trades. */
+  trades: number[] | null
+  tradeUnit: 'fraction' | 'money'
+  notes: string[]
+}
+
+const dayOf = (t: number) => Math.floor(t / DAY)
+function wordFor(gap: number): Every { return gap < 4.5 * DAY ? 'day' : gap < 20 * DAY ? 'week' : 'month' }
+function medianGap(t: number[]): number {
+  const g = t.slice(1).map((x, i) => x - t[i]!).sort((a, b) => a - b)
+  return g[g.length >> 1] ?? DAY
+}
+function span(times: number[], from = times[0]!): number {
+  const gap = Math.min(medianGap(times), 31 * DAY)
+  return Math.max((times[times.length - 1]! - from + gap) / YEAR, 1 / 365.25)
+}
+
+/** Joins everything that happened on one day. `join` combines two values. */
+function daily(values: number[], times: number[], join: (a: number, b: number) => number) {
+  const v: number[] = [], t: number[] = [], c: number[] = []
+  values.forEach((x, i) => {
+    const d = dayOf(times[i]!) * DAY, last = t.length - 1
+    if (last >= 0 && t[last] === d) { v[last] = join(v[last]!, x); c[last]!++ } else { v.push(x); t.push(d); c.push(1) }
+  })
+  return { v, t, c }
+}
+const compound = (a: number, b: number) => (1 + a) * (1 + b) - 1
+const add = (a: number, b: number) => a + b
+
+function fromSeries(values: number[], times: (number | null)[], o: Options, notes: string[]): Sample {
+  let v = values, t: number[] | null = null
+  const known = values.length > 1 && times.every(x => x !== null)
+  if (known) {
+    const all = times as number[], d = daily(values, all, compound)
+    if (d.v.length < values.length) notes.push(`Joined ${values.length.toLocaleString('en-US')} rows into ${d.v.length.toLocaleString('en-US')} days.`)
+    v = d.v; t = d.t
+  }
+  const every = t && t.length > 1 ? wordFor(medianGap(t)) : o.every
+  const years = t && t.length > 1 ? span(t) : v.length / PER_YEAR[o.every]
+  const drag = (o.costPerYear + o.hurdle) * years / v.length
+  return { values: drag ? v.map(x => x - drag) : v, times: t, counts: v.map(() => 1), unit: 'fraction', years, dated: !!t, every, trades: null, tradeUnit: 'fraction', notes }
+}
+
+function fromTrades(list: Trade[], start: number | null, o: Options, notes: string[]): Sample {
+  const money = list.every(x => x.pnl !== null)
+  const usable = money ? list : list.filter(x => x.ret !== null)
+  if (usable.length < list.length) notes.push(`Left out ${list.length - usable.length} trades with no percentage.`)
+  const net = usable.map(x => (money ? x.pnl! : x.ret!) - o.costPerTrade)
+  let values = net, unit: Sample['unit'] = money ? 'money' : 'fraction'
+  if (money && start && start > 0) {
+    // Measure each trade against the account at the time, so growth doesn't make late trades count for more.
+    let balance = start
+    const scaled = net.map(x => { const r = x / balance; balance += x; return balance > 0 ? r : NaN })
+    if (scaled.every(Number.isFinite)) { values = scaled; unit = 'fraction' }
+    else notes.push('The account hits zero along the way, so trades are judged in money, not percent.')
+  }
+  const dated = usable.length > 1 && usable.every(x => x.exit !== null)
+  if (!dated) {
+    const years = Math.max(usable.length / o.tradesPerYear, 1 / 365.25)
+    return { values: unit === 'fraction' && o.hurdle ? values.map(x => x - o.hurdle * years / values.length) : values, times: null, counts: values.map(() => 1), unit, years, dated, every: 'trade', trades: net, tradeUnit: money ? 'money' : 'fraction', notes }
+  }
+  const d = daily(values, usable.map(x => x.exit!), add)
+  if (d.v.length < values.length) notes.push(`Trades closed on the same day are counted together: ${values.length.toLocaleString('en-US')} trades on ${d.v.length.toLocaleString('en-US')} days.`)
+  const first = Math.min(d.t[0]!, ...usable.slice(0, 50).map(x => x.entry ?? Infinity))
+  const years = Math.max(((d.t[d.t.length - 1]! + DAY) - first) / YEAR, 1 / 365.25)
+  const v = unit === 'fraction' && o.hurdle ? d.v.map(x => x - o.hurdle * years / d.v.length) : d.v
+  return { values: v, times: d.t, counts: d.c, unit, years, dated, every: 'day', trades: net, tradeUnit: money ? 'money' : 'fraction', notes }
+}
+
+const toReturns = (v: number[]) => v.slice(1).map((x, i) => x / v[i]! - 1)
+
+/** Turns whatever was imported into one clean series. Throws with a plain message when it can't. */
+export function prepare(p: Pick<Parsed, 'kind' | 'trades' | 'points' | 'startingBalance'>, o: Options = NO_EXTRAS): Sample {
+  const notes: string[] = []
+  if (p.kind === 'trades') {
+    if (p.trades.length < 2) throw new Error('There need to be at least two closed trades.')
+    return fromTrades(p.trades, p.startingBalance, o, notes)
+  }
+  if (p.points.length < 3) throw new Error('There need to be at least three rows of numbers.')
+  let v = p.points.map(x => x.v), t = p.points.map(x => x.t)
+  if (p.kind === 'equity') {
+    if (v.some(x => !(x > 0))) throw new Error('The equity curve touches zero or goes negative, so percentage moves can\'t be worked out. If it shows profit rather than account value, pick "Trades" and use the profit per trade.')
+    if (t.every(x => x !== null)) { const d = daily(v, t as number[], (_, b) => b); v = d.v; t = d.t }
+    v = toReturns(v); t = t.slice(1)
+    if (v.length < 2) throw new Error('There need to be at least three different days.')
+  }
+  return fromSeries(v, t, o, notes)
+}
+
+/** Several versions side by side, as period returns. */
+export function prepareVariants(p: Parsed, o: Options = NO_EXTRAS): { names: string[]; samples: Sample[] } | null {
+  if (!p.variants || p.variants.columns.length < 2) return null
+  const { names, times, columns } = p.variants
+  const samples = columns.map(c => prepare({ kind: p.kind, trades: [], points: c.map((v, i) => ({ t: times[i] ?? null, v })), startingBalance: null }, o))
+  return { names, samples }
+}
