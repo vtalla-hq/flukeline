@@ -60,6 +60,8 @@ export const openFile = async (file: File) => {
 export async function remap(mapping: Mapping) {
   if (!state.source) return
   const mine = ++job
+  // A check still waiting to run would wipe the message if this reading fails.
+  clearTimeout(timer)
   set({ busy: 'reading', error: null })
   try {
     const parsed = await read(state.source, mapping)
@@ -68,7 +70,7 @@ export async function remap(mapping: Mapping) {
     const many = parsed.variants?.names.length ?? 1, had = !!state.parsed?.variants
     set({ parsed, busy: null, unanswered: parsed.variants ? false : state.unanswered || had, settings: { ...state.settings, ...NO_EXTRAS, tried: Math.max(state.settings.tried, many) } })
     void refresh()
-  } catch (e) { if (mine === job) set({ busy: null, error: `${message(e)} We kept the last reading that worked.` }) }
+  } catch (e) { if (mine === job) set({ busy: null, error: `${message(e)} We kept the last reading that worked.` }); if (mine === job) void refresh(true) }
 }
 export const editParsed = (p: Partial<Parsed>) => { if (state.parsed) { set({ parsed: { ...state.parsed, ...p } }); later() } }
 
@@ -82,9 +84,10 @@ export function change(s: Partial<Settings>, extra: Partial<Pick<State, 'guessed
   set({ settings, ...extra, analysis: a && light ? { ...a, ...rejudge(a, settings), settings } : a })
   later()
 }
-export async function refresh() {
+/** `keep` leaves a message about something else on screen. */
+export async function refresh(keep = false) {
   if (!state.parsed) return
   const mine = ++job
-  set({ busy: 'checking', error: null })
+  set(keep ? { busy: 'checking' } : { busy: 'checking', error: null })
   try { const analysis = await check(state.parsed, state.settings); if (mine === job) set({ analysis, busy: null }) } catch (e) { if (mine === job) set({ busy: null, error: message(e), analysis: null }) }
 }

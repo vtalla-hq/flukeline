@@ -15,7 +15,7 @@ export function Tide({ line, mine, bar, tried }: { line: number; mine: number; b
   const host = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), t3 = useRef<Tank | null>(null)
   const [solid, setSolid] = useState(false), [spots, setSpots] = useState<Spots | null>(null), [box, setBox] = useState({ w: 560, h: 420 })
   // Bars far above everything else would squash the picture, so they stop at the top edge.
-  const top = Math.max(1, Math.min(Math.max(line, mine, bar) * 1.12, Math.max(line, mine) * 5.5 || 3)), levels: Levels = { water: Math.max(0, line), post: Math.max(0, mine), ring: Number.isFinite(bar) ? bar : top * 9, top }
+  const top = Math.max(1, Number.isFinite(bar) ? Math.min(Math.max(line, mine, bar) * 1.12, Math.max(line, mine) * 5.5 || 3) : Math.max(line, mine) * 1.6), levels: Levels = { water: Math.max(0, line), post: Math.max(0, mine), ring: Number.isFinite(bar) ? bar : top * 9, top }
   const latest = useRef(levels); latest.current = levels
 
   useEffect(() => {
@@ -55,7 +55,7 @@ export function Tide({ line, mine, bar, tried }: { line: number; mine: number; b
       </svg>
       <canvas ref={canvas} aria-hidden="true" />
       {under ? null : <div aria-hidden="true">
-        {over ? <p className="tide-tag" data-of="bar" style={{ left: lx, top: labels.bar }}>{Number.isFinite(bar) ? <><b>↑ {sharpe(bar)}</b> needed, off the top</> : <><b>More data</b> no Sharpe is enough yet</>}</p> : tag('bar', 'needed to look real', sharpe(bar), at.ring, at.postX + 34)}
+        {!Number.isFinite(bar) ? null : over ? <p className="tide-tag" data-of="bar" style={{ left: lx, top: labels.bar }}><b>↑ {sharpe(bar)}</b> needed, off the top</p> : tag('bar', 'needed to look real', sharpe(bar), at.ring, at.postX + 34)}
         {tag('mine', 'your Sharpe', sharpe(mine), at.post, at.postX + 12)}
         {levels.water > 0 ? tag('line', 'luck alone', sharpe(line), at.seaY, at.seaX) : <p className="tide-tag" data-of="line" style={{ left: lx, top: labels.line }}><b>0</b> luck alone</p>}
       </div>}
