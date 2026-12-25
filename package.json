@@ -13,7 +13,6 @@
     "calibrate": "rolldown scripts/calibrate.ts --platform node --file node_modules/.cache/calibrate.mjs && node node_modules/.cache/calibrate.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/familjen-grotesk": "^5.3.1",
     "@fontsource-variable/funnel-display": "^5.3.1",
     "@fontsource-variable/schibsted-grotesk": "^5.3.1",
     "fflate": "^0.8.4",
