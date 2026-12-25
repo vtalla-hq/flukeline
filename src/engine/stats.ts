@@ -55,19 +55,26 @@ export interface Evidence {
   zPlain: number; zLinked: number
   /** How much days that move together widen the error. 1 = not at all. */
   inflation: number
+  /** Raw ratio and degrees of freedom behind `zLinked`. Neither moves when a constant is added to every result. */
+  link: { ratio: number; df: number }
 }
 /**
  * Two ways to judge the same average: one treats periods as separate (skew-adjusted, Student t),
  * one allows for runs of related periods. We keep the less flattering one.
  */
 export function evidence(x: ArrayLike<number>, m = moments(x)): Evidence {
-  if (m.n < 3 || m.sharpe === 0) return { z: 0, zPlain: 0, zLinked: 0, inflation: 1 }
-  const t = m.sharpe * Math.sqrt(m.n - 1) / Math.sqrt(shapeFactor(m))
+  if (m.n < 3 || m.sharpe === 0) return { z: 0, zPlain: 0, zLinked: 0, inflation: 1, link: { ratio: 1, df: Math.max(1, m.n - 1) } }
+  const lr = longRun(x, m.mean), link = { ratio: Math.max(1e-6, Math.sqrt(lr.variance) / m.sd), df: lr.df }
+  return { ...strength(m, link), inflation: Math.max(1, link.ratio), link }
+}
+/** The same record with a different average: how many standard errors above zero would it be? Always rises with the Sharpe. */
+export function strength(m: Shape & { n: number }, link: { ratio: number; df: number }): { z: number; zPlain: number; zLinked: number } {
+  // Past 2 / skew the skew adjustment starts to punish higher profit, so it stops there.
+  const s = m.skew > 0 ? Math.min(m.sharpe, 2 / m.skew) : m.sharpe
+  const t = s * Math.sqrt(m.n - 1) / Math.sqrt(shapeFactor({ ...m, sharpe: s }))
   const plain = Math.min(Math.abs(t), Math.abs(m.sharpe) * Math.sqrt(m.n)) * Math.sign(t)
-  const zPlain = zFromT(plain, m.n - 1)
-  const lr = longRun(x, m.mean), inflation = Math.sqrt(lr.variance) / m.sd
-  const zLinked = zFromT(plain / Math.max(inflation, 1e-6), lr.df)
-  return { z: Math.min(zPlain, zLinked), zPlain, zLinked, inflation: Math.max(1, inflation) }
+  const zPlain = zFromT(plain, m.n - 1), zLinked = zFromT(plain / link.ratio, link.df)
+  return { z: Math.min(zPlain, zLinked), zPlain, zLinked }
 }
 
 export function autocorrelation(x: ArrayLike<number>, lag: number, m = moments(x)): number {

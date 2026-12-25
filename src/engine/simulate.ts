@@ -1,9 +1,9 @@
 import { normals, type Rng } from './random'
 
 /** Kinds of made-up market behaviour. Every one is scaled to mean 0 and spread 1 before an edge is added. */
-export type World = 'calm' | 'fat' | 'crash' | 'linked' | 'cluster' | 'rough'
+export type World = 'calm' | 'fat' | 'crash' | 'linked' | 'cluster' | 'rough' | 'regime'
 export const WORLDS: Record<World, string> = {
-  calm: 'Plain bell curve', fat: 'Fat tails', crash: 'Small wins, rare crashes', linked: 'Each day leans on the last (0.2)', cluster: 'Quiet and wild spells', rough: 'Fat tails and wild spells together',
+  calm: 'Plain bell curve', fat: 'Fat tails', crash: 'Small wins, rare crashes', linked: 'Each day leans on the last (0.2)', cluster: 'Quiet and wild spells', rough: 'Fat tails and wild spells together', regime: 'Long good and bad spells',
 }
 
 export function noise(world: World, n: number, r: Rng, z = normals(r)): Float64Array {
@@ -20,6 +20,10 @@ export function noise(world: World, n: number, r: Rng, z = normals(r)): Float64A
   } else if (world === 'linked') {
     const a = 0.2; let x = z()
     for (let i = 0; i < n; i++) { out[i] = x; x = a * x + Math.sqrt(1 - a * a) * z() }
+  } else if (world === 'regime') {
+    // Calm spells that drift up and stressed ones that drift down, lasting about 100 and 33 days. Averages to zero.
+    const sd = Math.sqrt(0.75 * (0.7 ** 2 + 0.08 ** 2) + 0.25 * (1.5 ** 2 + 0.24 ** 2)); let bad = r() < 0.25
+    for (let i = 0; i < n; i++) { out[i] = (bad ? -0.24 + 1.5 * z() : 0.08 + 0.7 * z()) / sd; if (r() < (bad ? 0.03 : 0.01)) bad = !bad }
   } else {
     // GARCH(1,1). Each path is rescaled to spread 1, so a stated Sharpe is the one the path really has.
     const a = 0.09, b = 0.9, shock = world === 'rough' ? t4 : z; let v = 1

@@ -5,7 +5,7 @@ import { DEFAULTS } from '../src/engine/luck'
 import { rng } from '../src/engine/random'
 import { track } from '../src/engine/simulate'
 import { headline, nextSteps, reasons, summary } from '../src/app/words'
-import { parseFile } from '../src/import'
+import { parseFile, parseText } from '../src/import'
 import type { Parsed } from '../src/import/types'
 
 const DAY = 86_400_000, start = Date.UTC(2019, 0, 1)
@@ -75,5 +75,71 @@ describe('wording', () => {
       expect(text).not.toMatch(/\bproven\b|\bguarantee|will make money|\bbuy\b|\bsell\b|NaN|undefined|Infinity|—/i)
       expect(summary(a, s)).toMatch(/1 in 10 ideas/); expect(summary(a, s)).toMatch(/version/)
     }
+  })
+})
+
+describe('found in review', () => {
+  const day = (i: number) => new Date(start + i * DAY).toISOString().slice(0, 10)
+  const csv = (head: string, rows: (string | number)[][]) => parseFile(new TextEncoder().encode([head, ...rows.map(r => r.join(','))].join('\n')), 'x.csv')
+  const curve = (x: ArrayLike<number>, from = 1000) => { let v = from; return Array.from(x, r => (v *= 1 + r)) }
+  const wave = small(track('calm', 600, 1.5, rng(11)))
+
+  test('an equity row with a bad date does not hide the crash into it', () => {
+    const x = small(track('calm', 1500, 2, rng(3))); x[700] = -0.8
+    const c = curve(x), p = csv('date,equity', c.map((v, i) => [i === 700 ? '' : day(i), v.toFixed(6)])), a = run(p)
+    expect(a.sample.values.reduce((s, r) => s * (1 + r), 1)).toBeCloseTo(c[1499]! / c[0]!, 4); expect(a.verdict).not.toBe('real')
+  })
+  test('the same for several versions', () => {
+    const x = small(track('calm', 400, 2, rng(3))); x[200] = -0.8; const a = curve(x), b = curve(small(track('calm', 400, 0, rng(4))))
+    const p = csv('date,a equity,b equity', a.map((v, i) => [i === 200 ? '' : day(i), v.toFixed(6), b[i]!.toFixed(6)]))
+    expect(p.variants!.columns[0]!.reduce((s, r) => s * (1 + r), 1)).toBeCloseTo(a[399]! / a[0]!, 4)
+  })
+  test('a version that never trades is never picked', () => {
+    const lose = (k: number) => small(track('calm', 400, -2, rng(k))), times = Array.from({ length: 400 }, (_, i) => start + i * DAY)
+    const a = run({ ...series([]), variants: { names: ['a', 'flat', 'b'], times, columns: [Array.from(lose(1)), Array(400).fill(0), Array.from(lose(2))] } }, { tried: 3 })
+    expect(a.variants!.names[a.variants!.best]).not.toBe('flat'); expect(a.why).toBe('no-profit')
+  })
+  test('uploaded versions can still pass as a first try', () => {
+    const times = Array.from({ length: 1260 }, (_, i) => start + Math.floor(i * 7 / 5) * DAY), columns = Array.from({ length: 24 }, (_, k) => Array.from(small(track('calm', 1260, k ? 0 : 1.9, rng(k + 40)))))
+    const a = run({ ...series([]), variants: { names: columns.map((_, i) => `v${i}`), times, columns } }, { tried: 24 })
+    expect(a.curve[0]!.chance).toBeCloseTo(run(series(columns[a.variants!.best]!)).chance, 6)
+  })
+  test('the luck line does not depend on how good the result is', () => { const l = [1, 3, 8].map(e => run(series(small(track('calm', 756, e, rng(5)))), { tried: 200 }).luckLine); expect(Math.max(...l) - Math.min(...l)).toBeLessThan(0.02) })
+  test('the Sharpe it asks for is the one that flips the verdict', () => {
+    const x = small(track('fat', 1260, 6, rng(8))), a = run(series(x)), m = x.reduce((s, v) => s + v, 0) / x.length
+    const at = (sharpe: number) => run(series(x.map(v => v - m + m * sharpe / a.sharpe))).verdict
+    expect(at(a.bar * 1.01)).toBe('real'); expect(at(a.bar * 0.99)).not.toBe('real')
+  })
+  test('extra cost never helps, even on smooth records with big wins', () => {
+    const x = Array.from({ length: 60 }, (_, i) => 0.01 * (1 + 0.25 * Math.sin(2.4 * i)) * (i === 5 ? 3 : i === 20 ? 1.8 : 1)), p = { ...series(x), points: x.map((v, i) => ({ t: Date.UTC(2015, i, 28), v })) }
+    let last = 0; for (let c = 0; c < 0.13; c += 0.01) { const now = run(p, { costPerYear: c }).chance; expect(now).toBeGreaterThanOrEqual(last - 1e-9); last = now }
+  })
+  test('beating holding means growing faster than holding', () => {
+    const p = series(wave), a = run(p), grew = wave.reduce((s, r) => s * (1 + r), 1) ** (1 / a.sample.years) - 1, mean = (h: number) => run(p, { hurdle: h }).moments.mean
+    expect(mean(grew * 0.97)).toBeGreaterThan(0); expect(mean(grew * 1.03)).toBeLessThan(0)
+  })
+  test('"would have been enough" is never longer than the record', () => { for (let k = 0; k < 12; k++) { const a = run(series(small(track('calm', 1260, 2, rng(k))))); if (a.verdict === 'real') expect(a.yearsNeeded).toBeLessThanOrEqual(a.sample.years) } })
+
+  const strat = Array.from(small(track('calm', 300, -1, rng(6)))), market = Array.from(small(track('calm', 300, 2, rng(7)))), close = curve(market, 100)
+  test('a price or market column is never judged as the strategy', () => {
+    const f = (v: number) => v.toFixed(6), first = (p: Parsed) => { expect(p.variants).toBeNull(); expect(p.kind).toBe('returns'); expect(p.points[9]!.v).toBeCloseTo(strat[9]!, 5) }
+    first(csv('Date,Close,signal,strategy_returns', strat.map((v, i) => [day(i), f(close[i]!), i % 2, f(v)])))
+    first(csv('date,strategy_returns,market_returns', strat.map((v, i) => [day(i), f(v), f(market[i]!)])))
+    first(csv('date,returns,strategy', strat.map((v, i) => [day(i), f(market[i]!), f(v)])))
+    expect(csv('date,strategy,buy_and_hold', curve(strat).map((v, i) => [day(i), f(v), f(close[i]!)])).variants).toBeNull()
+  })
+  test('a running total return becomes an account curve', () => {
+    const c = curve(wave, 1)
+    for (const [head, k] of [['cumulative_return', 1], ['Cumulative Return', 1], ['cum_return %', 100]] as const) { const p = csv(`date,${head}`, c.map((v, i) => [day(i), ((v - 1) * k).toFixed(6)])); expect(p.kind).toBe('equity'); expect(p.points[599]!.v / p.points[0]!.v).toBeCloseTo(c[599]! / c[0]!, 3) }
+  })
+  test('an account that goes negative is not read as trades', () => { const p = csv('date,equity', Array.from({ length: 300 }, (_, i) => [day(i), 5000 - i * 20 + 0.5])); expect(p.kind).toBe('equity'); expect(() => run(p)).toThrow(/negative/) })
+  test('copied rows count once and mixed % signs are read one by one', () => {
+    const p = csv('date,return', strat.flatMap((v, i) => (i % 5 ? [[day(i), v.toFixed(6)]] : [[day(i), v.toFixed(6)], [day(i), v.toFixed(6)]]))); expect(p.points).toHaveLength(300); expect(p.notes.join()).toMatch(/60 rows are exact copies/)
+    const q = csv('date,return', strat.map((v, i) => [day(i), i % 2 ? `${(v * 100).toFixed(4)}%` : v.toFixed(6)])); for (const i of [8, 9]) expect(q.points[i]!.v).toBeCloseTo(strat[i]!, 5)
+  })
+  test('dated lines can be pasted', () => { const p = parseText('2024-01-02 0.4%\n2024-01-03 -1.1%\n2024-01-04 0.9%'); expect(p.points.map(x => x.v)).toEqual([0.004, -0.011, 0.009].map(v => expect.closeTo(v, 9))); expect(p.points[0]!.t).toBe(Date.UTC(2024, 0, 2)); expect(() => parseText('0.5R\n-1R\n2R')).toThrow(/what you pasted/) })
+  test('kept-back data is described by what it did', () => {
+    const s = { settings: SETTINGS, guessedTries: false, peeked: false }, say = (tail: number[]) => reasons(run(series([...wave, ...tail]), { held: tail.length / (600 + tail.length) }), s).join(' ')
+    expect(say(Array(150).fill(0))).toMatch(/Nothing happened/); expect(say(Array.from({ length: 150 }, (_, i) => (i % 2 ? 0.01 : -0.012)))).toMatch(/lost money on the data/)
   })
 })

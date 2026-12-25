@@ -12,7 +12,9 @@ describe('numbers quoted on the page match the simulations', () => {
     const c = all({ kind: 'daily', edge: 0, years: 5, tried: 200 })
     expect(c.reduce((a, x) => a + x.runs, 0)).toBe(ACCURACY.bestOfRuns)
     expect(c.reduce((a, x) => a + x.said.real, 0)).toBe(ACCURACY.oursFooled)
-    // Quoted as the lowest of the six, so the claim holds in every market.
+    // The page says every one of them came from the same market.
+    expect(c.filter(x => x.world !== 'regime').reduce((a, x) => a + x.said.real, 0)).toBe(0)
+    // Quoted as the lowest of them all, so the claim holds in every market.
     expect(Math.min(...c.map(x => x.plain / x.runs))).toBeCloseTo(ACCURACY.plainFooled, 2)
   })
   test('real edges caught', () => {

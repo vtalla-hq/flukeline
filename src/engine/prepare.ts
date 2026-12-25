@@ -57,6 +57,18 @@ function daily(values: number[], times: number[], join: (a: number, b: number) =
 }
 const compound = (a: number, b: number) => (1 + a) * (1 + b) - 1
 const add = (a: number, b: number) => a + b
+/**
+ * What to take off each result so that the average is zero exactly when the record grew as fast as holding did.
+ * Compares growth with growth. Taking a compound yearly rate from a plain average would be too harsh.
+ */
+function holding(v: number[], hurdle: number, years: number): number {
+  if (!hurdle) return 0
+  let mean = 0, log = 0
+  for (const x of v) { mean += x / v.length; log += Math.log1p(x) / v.length }
+  return Math.log1p(Math.max(-0.99, hurdle)) * years / v.length + (Number.isFinite(log) ? mean - log : 0)
+}
+
+const less = (v: number[], x: number) => (x ? v.map(y => y - x) : v)
 
 function fromSeries(values: number[], times: (number | null)[], o: Options, notes: string[]): Sample {
   let v = values, t: number[] | null = null
@@ -73,8 +85,8 @@ function fromSeries(values: number[], times: (number | null)[], o: Options, note
   }
   const every = t && t.length > 1 ? wordFor(medianGap(t)) : o.every
   const years = t && t.length > 1 ? span(t) : v.length / PER_YEAR[o.every]
-  const drag = (o.costPerYear + o.hurdle) * years / v.length
-  return { values: drag ? v.map(x => x - drag) : v, times: t, counts: v.map(() => 1), unit: 'fraction', years, dated: !!t, every, trades: null, tradeUnit: 'fraction', notes }
+  const drag = o.costPerYear * years / v.length + holding(v, o.hurdle, years)
+  return { values: less(v, drag), times: t, counts: v.map(() => 1), unit: 'fraction', years, dated: !!t, every, trades: null, tradeUnit: 'fraction', notes }
 }
 
 function fromTrades(list: Trade[], start: number | null, o: Options, notes: string[]): Sample {
@@ -99,7 +111,7 @@ function fromTrades(list: Trade[], start: number | null, o: Options, notes: stri
   const dated = usable.length > 1 && usable.every(x => x.exit !== null)
   if (!dated) {
     const years = Math.max(usable.length / o.tradesPerYear, 1 / 365.25)
-    return { values: unit === 'fraction' && o.hurdle ? values.map(x => x - o.hurdle * years / values.length) : values, times: null, counts: values.map(() => 1), unit, years, dated, every: 'trade', trades: net, tradeUnit: money ? 'money' : 'fraction', notes }
+    return { values: unit === 'fraction' ? less(values, holding(values, o.hurdle, years)) : values, times: null, counts: values.map(() => 1), unit, years, dated, every: 'trade', trades: net, tradeUnit: money ? 'money' : 'fraction', notes }
   }
   const d = daily(values, usable.map(x => x.exit!), add)
   if (d.v.length < values.length) notes.push(`Trades closed on the same day are counted together: ${values.length.toLocaleString('en-US')} trades on ${d.v.length.toLocaleString('en-US')} days.`)
@@ -107,7 +119,7 @@ function fromTrades(list: Trade[], start: number | null, o: Options, notes: stri
   const last = d.t[d.t.length - 1]!, earliest = d.t[0]! - Math.max(last - d.t[0]!, 60 * DAY)
   const first = usable.reduce((a, x) => (x.entry !== null && x.entry >= earliest && x.entry < a ? x.entry : a), d.t[0]!)
   const years = Math.max((last + DAY - first) / YEAR, 1 / 365.25)
-  const v = unit === 'fraction' && o.hurdle ? d.v.map(x => x - o.hurdle * years / d.v.length) : d.v
+  const v = unit === 'fraction' ? less(d.v, holding(d.v, o.hurdle, years)) : d.v
   return { values: v, times: d.t, counts: d.c, unit, years, dated, every: 'day', trades: net, tradeUnit: money ? 'money' : 'fraction', notes }
 }
 
@@ -124,6 +136,9 @@ export function prepare(p: Pick<Parsed, 'kind' | 'trades' | 'points' | 'starting
   let v = p.points.map(x => x.v), t = p.points.map(x => x.t)
   if (p.kind === 'equity') {
     if (v.some(x => !(x > 0))) throw new Error('The equity curve touches zero or goes negative, so percentage moves can\'t be worked out. If it shows profit rather than account value, pick "Trades" and use the profit per trade.')
+    // Rows go before the moves are worked out. Dropping one afterwards would lose the move into it.
+    const missing = t.filter(x => x === null).length
+    if (missing && missing < v.length / 2) { notes.push(`Left out ${missing} ${missing === 1 ? 'row' : 'rows'} with no readable date.`); v = v.filter((_, i) => t[i] !== null); t = t.filter(x => x !== null) }
     if (t.every(x => x !== null)) { const d = daily(v, t as number[], (_, b) => b); v = d.v; t = d.t }
     v = toReturns(v); t = t.slice(1)
     if (v.length < 2) throw new Error('There need to be at least three different days.')
