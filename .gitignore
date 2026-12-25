@@ -1,0 +1,8 @@
+node_modules
+dist
+*.log
+.env*
+.vercel
+shots
+PROGRESS.md
+research/raw
