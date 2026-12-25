@@ -1,3 +1,5 @@
+import { domAnimation, LazyMotion, useReducedMotion } from 'motion/react'
+import * as m from 'motion/react-m'
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import './charts.css'
 
@@ -52,22 +54,26 @@ export function Bars({ rows, format, label }: { rows: { name: string; value: num
 
 /** Chance of luck against versions tried, with the verdict bands named on the plot. */
 export function FlipChart({ points, now, label }: { points: { tried: number; chance: number }[]; now: { tried: number; chance: number }; label: string }) {
-  const [ref, w] = useWidth(), id = useId(), H = 250, left = 44, right = 14, top = 12, bottom = 46, h = H - top - bottom
+  const [ref, w] = useWidth(), id = useId(), still = useReducedMotion()
+  // Everything around the plot grows with the visitor's text size.
+  const em = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1, left = 44 * em, right = 14, top = 12, bottom = 46 * em, h = 192, H = h + top + bottom
   const max = Math.log(points[points.length - 1]!.tried), x = (n: number) => left + Math.log(Math.max(1, n)) / max * (w - left - right), y = (p: number) => top + (1 - p) * h
-  const all = [...points.filter(p => p.tried !== now.tried), now].sort((a, b) => a.tried - b.tried)
-  const ticks = w < 420 ? [1, 10, 100, 1000, 10000] : [1, 3, 10, 30, 100, 300, 1000, 3000, 10000]
+  const move = still ? { duration: 0 } : { type: 'spring' as const, stiffness: 420, damping: 40 }
+  const ticks = w < 300 * em ? [1, 100, 10000] : w < 480 * em ? [1, 10, 100, 1000, 10000] : [1, 3, 10, 30, 100, 300, 1000, 3000, 10000]
   return (
     <div ref={ref} className="chart">
       <svg width={w} height={H} role="img" aria-labelledby={id}>
         <title id={id}>{label}</title>
         <rect x={left} y={y(0.1)} width={w - left - right} height={y(0) - y(0.1)} className="washed" />
-        {[0, 0.1, 0.7, 1].map(p => <g key={p}><line x1={left} x2={w - right} y1={y(p)} y2={y(p)} className="axis" /><text x={left - 8} y={y(p) + 4} textAnchor="end">{p * 100}%</text></g>)}
-        <text x={w - right - 4} y={y(0.7) - 7} textAnchor="end">Probably luck above this line</text>
-        <text x={w - right - 4} y={y(0.1) - 7} textAnchor="end">Looks real below this line</text>
-        <path d={all.map((p, i) => `${i ? 'L' : 'M'}${x(p.tried).toFixed(1)} ${y(p.chance).toFixed(1)}`).join('')} className="sea-line" />
-        <line x1={x(now.tried)} x2={x(now.tried)} y1={y(now.chance)} y2={y(0)} className="hair" />
-        <circle cx={x(now.tried)} cy={y(now.chance)} r={7} className="one-dot" />
-        {ticks.map(t => <text key={t} x={x(t)} y={H - 26} textAnchor={t === 1 ? 'start' : t === 10000 ? 'end' : 'middle'}>{t.toLocaleString('en-US')}</text>)}
+        {[0, 0.1, 0.7, 1].map(p => <g key={p}><line x1={left} x2={w - right} y1={y(p)} y2={y(p)} className="axis" /><text x={left - 8} y={y(p) + 4 * em + (p === 0 ? 5 * (em - 1) : p === 0.1 ? -9 * (em - 1) : 0)} textAnchor="end">{p * 100}%</text></g>)}
+        <LazyMotion features={domAnimation} strict>
+          <m.path initial={false} animate={{ d: points.map((p, i) => `${i ? 'L' : 'M'}${x(p.tried).toFixed(1)} ${y(p.chance).toFixed(1)}`).join('') }} transition={move} className="sea-line" />
+          <m.line initial={false} animate={{ x1: x(now.tried), x2: x(now.tried), y1: y(now.chance) }} transition={move} y2={y(0)} className="hair" />
+          <text x={w - right - 4} y={y(0.7) - 7} textAnchor="end" className="on-line">Probably luck above this line</text>
+          <text x={w - right - 4} y={y(0.1) - 7} textAnchor="end" className="on-line">Looks real below this line</text>
+          <m.circle initial={false} animate={{ cx: x(now.tried), cy: y(now.chance) }} transition={move} r={7} className="one-dot" />
+        </LazyMotion>
+        {ticks.map(t => <text key={t} x={x(t)} y={H - 26 * em} textAnchor={t === 1 ? 'start' : t === 10000 ? 'end' : 'middle'}>{t.toLocaleString('en-US')}</text>)}
         <text x={left} y={H - 6}>Versions tried</text>
       </svg>
     </div>

@@ -62,8 +62,8 @@ export function tank(host: HTMLElement, canvas: HTMLCanvasElement, onSpots: (s: 
   const size = () => {
     const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return
     s.renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = 26
-    // Steps back until the block fits beside the labels, which need about 145px on the right.
-    const room = 145, far = Math.max(19, 19 * 0.7 * h / Math.max(120, w - room))
+    // Steps back until the block fits beside the labels, which need about 145px on the right at normal text size.
+    const room = 145 * (parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1), far = Math.max(19, 19 * 0.7 * h / Math.max(120, w - room))
     camera.setViewOffset(w, h, room / 2, 0, w, h)
     camera.position.set(far * 0.42, far * 0.3 + 3, far * 0.86); camera.lookAt(0, HIGH / 2 - 0.1, 0); camera.updateProjectionMatrix(); camera.updateMatrixWorld()
     spots(now); s.draw()

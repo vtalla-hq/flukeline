@@ -15,7 +15,7 @@ export function Tide({ line, mine, bar, tried }: { line: number; mine: number; b
   const host = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), t3 = useRef<Tank | null>(null)
   const [solid, setSolid] = useState(false), [spots, setSpots] = useState<Spots | null>(null), [box, setBox] = useState({ w: 560, h: 420 })
   // Bars far above everything else would squash the picture, so they stop at the top edge.
-  const top = Math.max(1, Math.min(Math.max(line, mine, bar) * 1.12, Math.max(line, mine) * 2.6 || 3)), levels: Levels = { water: Math.max(0, line), post: Math.max(0, mine), ring: bar, top }
+  const top = Math.max(1, Math.min(Math.max(line, mine, bar) * 1.12, Math.max(line, mine) * 5.5 || 3)), levels: Levels = { water: Math.max(0, line), post: Math.max(0, mine), ring: bar, top }
   const latest = useRef(levels); latest.current = levels
 
   useEffect(() => {
@@ -35,10 +35,11 @@ export function Tide({ line, mine, bar, tried }: { line: number; mine: number; b
   }, [])
   useEffect(() => { t3.current?.set(levels) }, [levels.water, levels.post, levels.ring, levels.top])
 
+  const em = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1
   const { w, h } = box, pad = 26, y = (v: number) => h - pad - Math.min(1, v / top) * (h - pad * 2), x0 = w * 0.18, x1 = w * 0.62, mid = (x0 + x1) / 2
   const at = solid && spots ? spots : { water: y(levels.water), post: y(levels.post), ring: y(bar), postX: mid, left: x0, right: x1 }
-  const over = bar > top, labels = spread([{ key: 'line', y: at.water }, { key: 'mine', y: at.post }, { key: 'bar', y: over ? 14 : at.ring }], 46, h)
-  const lx = Math.min(w - 128, Math.max(at.right + 14, w * 0.66))
+  const over = bar > top, labels = spread([{ key: 'line', y: at.water }, { key: 'mine', y: at.post }, { key: 'bar', y: over ? 14 : at.ring }], 50 * em, h)
+  const lx = Math.min(w - 128 * em, Math.max(at.right + 14, w * 0.66))
   const tag = (key: string, name: string, value: string, from: number, fromX: number) => <>
     <svg className="tide-lead" aria-hidden="true" width={w} height={h}><path d={`M${fromX} ${from}L${lx - 6} ${labels[key]}`} /></svg>
     <p className="tide-tag" data-of={key} style={{ left: lx, top: labels[key] }}><b className="num">{value}</b> {name}</p></>
@@ -53,7 +54,7 @@ export function Tide({ line, mine, bar, tried }: { line: number; mine: number; b
       </svg>
       <canvas ref={canvas} aria-hidden="true" />
       <div aria-hidden="true">
-        {tag('bar', 'needed to look real', sharpe(bar), over ? 14 : at.ring, over ? lx - 24 : at.postX + 34)}
+        {over ? <p className="tide-tag" data-of="bar" style={{ left: lx, top: labels.bar }}><b className="num">↑ {sharpe(bar)}</b> needed, off the top</p> : tag('bar', 'needed to look real', sharpe(bar), at.ring, at.postX + 34)}
         {tag('mine', 'your Sharpe', sharpe(mine), at.post, at.postX + 12)}
         {levels.water > 0 ? tag('line', 'luck alone', sharpe(line), at.water, at.right) : <p className="tide-tag" data-of="line" style={{ left: lx, top: labels.line }}><b>0</b> luck alone</p>}
       </div>

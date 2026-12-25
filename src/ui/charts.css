@@ -1,6 +1,7 @@
 .chart { width: 100%; }
 .chart svg { display: block; overflow: visible; touch-action: pan-y; }
 .chart text { fill: var(--ink-2); font-size: .8125rem; }
+.chart .on-line { paint-order: stroke; stroke: var(--ground); stroke-width: 5px; stroke-linejoin: round; }
 .chart-read { margin-bottom: 4px; } .chart-read b { font-size: 1.15rem; margin-right: 6px; }
 .one-line { fill: none; stroke: var(--one); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .sea-line { fill: none; stroke: var(--sea-mid); stroke-width: 2.5; stroke-linejoin: round; }

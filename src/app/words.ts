@@ -58,3 +58,12 @@ export function nextSteps(a: Analysis, s: Look): { title: string; detail: string
   if (s.settings.hurdle === 0 && a.sample.unit === 'fraction' && a.why !== 'no-profit') add('Compare it with just holding', 'If the market went up and you were mostly long, some of this is the market, not you. Add that yearly return below to test against it.')
   return out.slice(0, 4)
 }
+
+/** The two sentences beside the tries chart. */
+export function searching(a: Analysis): string {
+  const n = a.triesToMatch, about = n >= 1000 ? Number(n.toPrecision(2)) : Math.round(n)
+  if (a.triesToFail >= 1e6) return 'It would still look real after a million versions.'
+  const first = a.triesToFail > 1 ? `It looks real up to about ${versions(a.triesToFail)}.` : a.triesToFail === 1 ? 'It only looks real if this was your first try.' : "It doesn't reach \"looks real\" at any number of tries."
+  if (a.evidence.z <= 0 || a.why === 'no-profit') return first
+  return `${first} ${n >= 1e6 ? 'Luck alone would need over a million tries to match it.' : about < 2 ? 'Luck alone could match it in a try or two.' : `Luck alone would be expected to match it after about ${count(about)} tries.`}`
+}

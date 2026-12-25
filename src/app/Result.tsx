@@ -1,3 +1,5 @@
+import { domAnimation, LazyMotion, MotionConfig } from 'motion/react'
+import * as m from 'motion/react-m'
 import { lazy, Suspense, useState } from 'react'
 import { LUCK_AT, MIN_COUNT, REAL_AT, STRONG, type Analysis } from '../engine/analyze'
 import type { Status } from '../engine/checks'
@@ -6,7 +8,7 @@ import { Tide } from '../three/Tide'
 import { Bars, FlipChart, LineChart, Note } from '../ui/charts'
 import { Pick, TriesSlider } from './Questions'
 import { change, reset, useStore } from './store'
-import { chanceText, count, day, headline, length, money, nextSteps, percent, reasons, sharpe, summary, versions } from './words'
+import { chanceText, count, day, headline, length, money, nextSteps, percent, reasons, searching, sharpe, summary, versions } from './words'
 
 const Share = lazy(() => import('./Share').then(m => ({ default: m.Share })))
 const STATUS: Record<Status, string> = { good: 'Fine', careful: 'Careful', bad: 'Problem', info: 'Note' }
@@ -101,7 +103,7 @@ export function Result() {
         <div className="wrap verdict-grid">
           <div className="stack verdict-say" style={{ '--gap': '22px' } as React.CSSProperties}>
             {example && <p className="flag">Made-up example: {example}</p>}
-            <div aria-live="polite" aria-atomic="true" className="stack" style={{ '--gap': '18px' } as React.CSSProperties}><h1>{headline(a)}</h1><p className="lead">{summary(a, store)}</p></div>
+            <div aria-live="polite" aria-atomic="true" className="stack" style={{ '--gap': '18px' } as React.CSSProperties}><LazyMotion features={domAnimation} strict><MotionConfig reducedMotion="user"><h1><m.span key={headline(a)} initial={{ opacity: 0, y: 36 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .5, ease: [.2, .8, .2, 1] }}>{headline(a)}</m.span></h1></MotionConfig></LazyMotion><p className="lead">{summary(a, store)}</p></div>
             <ul className="reasons">{reasons(a, store).map(r => <li key={r}>{r}</li>)}</ul>
           </div>
           <Tide line={a.luckLine} mine={a.sharpe} bar={a.bar} tried={settings.tried} />
@@ -116,7 +118,7 @@ export function Result() {
 
       <section className="wrap two" aria-labelledby="flip-title">
         <div className="stack"><h2 id="flip-title">What if you tried more than you remember?</h2>
-          <p>{a.triesToFail > 1 ? `It looks real up to about ${a.triesToFail >= 1e6 ? 'a million versions or more' : versions(a.triesToFail)}.` : a.triesToFail === 1 ? 'It only looks real if this was your first try.' : "It doesn't reach \"looks real\" at any number of tries."}{a.evidence.z > 0 && a.why !== 'no-profit' ? ` Luck alone would be expected to match it after about ${a.triesToMatch >= 1e6 ? 'a million' : count(Math.max(1, a.triesToMatch))}.` : ''}</p></div>
+          <p>{searching(a)}</p></div>
         <FlipChart points={a.curve} now={{ tried: Math.min(10000, settings.tried), chance: a.chance }} label={`Chance of luck rises from ${chanceText(a.curve[0]!.chance)} at one version to ${chanceText(a.curve[a.curve.length - 1]!.chance)} at 10,000. At ${versions(settings.tried)} it is ${chanceText(a.chance)}.`} />
       </section>
 
@@ -126,7 +128,7 @@ export function Result() {
           <fieldset className="stack"><legend>Out of 100 ideas like this, how many have a real edge?</legend>
             <Pick name="prior" value={String(settings.prior)} onPick={v => change({ prior: Number(v) })} options={[['0.01', '1'], ['0.05', '5'], ['0.1', '10'], ['0.2', '20'], ['0.5', '50']]} /></fieldset>
           {!a.variants && settings.tried > 1 && <fieldset className="stack"><legend>How different were your versions?</legend>
-            <Pick name="similar" value={settings.similar ? 's' : 'd'} onPick={v => change({ similar: v === 's' })} options={[['d', 'Different ideas'], ['s', 'Small tweaks of one idea']]} /><p className="small quiet">The chance of luck is {chanceText(similar)} if they were small tweaks and {chanceText(different)} if they were all different.</p></fieldset>}
+            <Pick name="similar" value={settings.similar ? 's' : 'd'} onPick={v => change({ similar: v === 's' })} options={[['d', 'Different ideas'], ['s', 'Small tweaks of one idea']]} /><p className="small quiet">{chanceText(similar) === chanceText(different) ? `It makes no difference here: the chance of luck is ${chanceText(similar)} either way.` : `The chance of luck is ${chanceText(similar)} if they were small tweaks and ${chanceText(different)} if they were all different.`}</p></fieldset>}
           <fieldset className="stack"><legend>How big are real edges, usually?</legend>
             <Pick name="scale" value={String(settings.edgeScale)} onPick={v => change({ edgeScale: Number(v) })} options={[['1', 'Sharpe around 0.7'], ['0.5', 'Smaller, around 0.3']]} /></fieldset>
           {s.unit === 'fraction' && <label className="field hurdle"><span className="legend">What would just holding have made a year?</span><span className="with-unit"><input type="number" inputMode="decimal" step="0.5" defaultValue={settings.hurdle ? settings.hurdle * 100 : ''} placeholder="0" onChange={e => { const v = Number(e.target.value); if (Number.isFinite(v)) change({ hurdle: Math.max(-1, Math.min(5, v / 100)) }) }} /> %</span><span className="small quiet">We take this off before judging, so the market's own rise doesn't count as your edge.</span></label>}

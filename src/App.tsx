@@ -40,7 +40,7 @@ export function App() {
       <a className="skip" href="#main" onClick={e => { e.preventDefault(); main.current?.focus() }}>Skip to content</a>
       <header className="top wrap">
         <a className="brand" href="#/"><Logo />Flukeline</a>
-        <nav aria-label="Site"><a href="#/method" aria-current={shown === 'method' ? 'page' : undefined}>How it works</a><button onClick={flipTheme}>Light or dark</button></nav>
+        <nav aria-label="Site"><a href="#/method" aria-current={shown === 'method' ? 'page' : undefined}>How it works</a><button onClick={flipTheme} aria-label="Switch between light and dark" title="Light or dark"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor" /></svg></button></nav>
       </header>
       <div id="main" ref={main} tabIndex={-1} style={{ outline: 'none' }}>
         <Suspense fallback={<main className="wrap" style={{ minHeight: '70vh' }}><p className="quiet" style={{ paddingBlock: 40 }}>Loading</p></main>}>
