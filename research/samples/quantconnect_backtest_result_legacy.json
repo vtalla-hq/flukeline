@@ -1,0 +1,447 @@
+{
+  "Charts": {
+    "Strategy Equity": {
+      "Name": "Strategy Equity",
+      "Series": {
+        "Equity": {
+          "Name": "Equity",
+          "Unit": "$",
+          "SeriesType": 0,
+          "Values": [
+            {
+              "x": 1736780400,
+              "y": 99422.0
+            },
+            {
+              "x": 1737046800,
+              "y": 100180.0
+            },
+            {
+              "x": 1737334800,
+              "y": 101670.0
+            },
+            {
+              "x": 1737939600,
+              "y": 102179.0
+            },
+            {
+              "x": 1738270800,
+              "y": 101611.0
+            },
+            {
+              "x": 1738789200,
+              "y": 102264.0
+            },
+            {
+              "x": 1738947600,
+              "y": 101892.0
+            },
+            {
+              "x": 1739221200,
+              "y": 101202.0
+            },
+            {
+              "x": 1739300400,
+              "y": 101922.0
+            },
+            {
+              "x": 1739415600,
+              "y": 101117.0
+            },
+            {
+              "x": 1739775600,
+              "y": 100590.0
+            },
+            {
+              "x": 1740106800,
+              "y": 100242.0
+            },
+            {
+              "x": 1740632400,
+              "y": 99892.0
+            },
+            {
+              "x": 1741165200,
+              "y": 98855.0
+            },
+            {
+              "x": 1741770000,
+              "y": 97839.0
+            }
+          ]
+        },
+        "Daily Performance": {
+          "Name": "Daily Performance",
+          "Unit": "%",
+          "SeriesType": 3,
+          "Values": [
+            {
+              "x": 1736780400,
+              "y": -0.578
+            },
+            {
+              "x": 1737046800,
+              "y": 0.7624
+            },
+            {
+              "x": 1737334800,
+              "y": 1.4873
+            },
+            {
+              "x": 1737939600,
+              "y": 0.5006
+            },
+            {
+              "x": 1738270800,
+              "y": -0.5559
+            },
+            {
+              "x": 1738789200,
+              "y": 0.6426
+            },
+            {
+              "x": 1738947600,
+              "y": -0.3638
+            },
+            {
+              "x": 1739221200,
+              "y": -0.6772
+            },
+            {
+              "x": 1739300400,
+              "y": 0.7114
+            },
+            {
+              "x": 1739415600,
+              "y": -0.7898
+            },
+            {
+              "x": 1739775600,
+              "y": -0.5212
+            },
+            {
+              "x": 1740106800,
+              "y": -0.346
+            },
+            {
+              "x": 1740632400,
+              "y": -0.3492
+            },
+            {
+              "x": 1741165200,
+              "y": -1.0381
+            },
+            {
+              "x": 1741770000,
+              "y": -1.0278
+            }
+          ]
+        }
+      }
+    }
+  },
+  "TotalPerformance": {
+    "ClosedTrades": [
+      {
+        "Symbol": {
+          "value": "SPY",
+          "id": "SPY R735QTJ8XC9X",
+          "permtick": "SPY"
+        },
+        "EntryTime": "2025-01-06T15:00:00Z",
+        "EntryPrice": 480.0,
+        "Direction": 0,
+        "Quantity": 100,
+        "ExitTime": "2025-01-13T15:00:00Z",
+        "ExitPrice": 474.24,
+        "ProfitLoss": -576.0,
+        "TotalFees": 2.0,
+        "MAE": -816.0,
+        "MFE": 288.0,
+        "Duration": "7.00:00:00",
+        "EndTradeDrawdown": -864.0,
+        "IsWin": false
+      },
+      {
+        "Symbol": {
+          "value": "SPY",
+          "id": "SPY R735QTJ8XC9X",
+          "permtick": "SPY"
+        },
+        "EntryTime": "2025-01-15T15:00:00Z",
+        "EntryPrice": 475.25,
+        "Direction": 0,
+        "Quantity": 100,
+        "ExitTime": "2025-01-16T17:00:00Z",
+        "ExitPrice": 482.85,
+        "ProfitLoss": 760.0,
+        "TotalFees": 2.0,
+        "MAE": -237.63,
+        "MFE": 1045.15,
+        "Duration": "1.02:00:00",
+        "EndTradeDrawdown": -285.15,
+        "IsWin": true
+      },
+      {
+        "Symbol": {
+          "value": "SPY",
+          "id": "SPY R735QTJ8XC9X",
+          "permtick": "SPY"
+        },
+        "EntryTime": "2025-01-17T17:00:00Z",
+        "EntryPrice": 481.4,
+        "Direction": 1,
+        "Quantity": 100,
+        "ExitTime": "2025-01-20T01:00:00Z",
+        "ExitPrice": 466.48,
+        "ProfitLoss": 1492.0,
+        "TotalFees": 2.0,
+        "MAE": -240.7,
+        "MFE": 1780.84,
+        "Duration": "2.08:00:00",
+        "EndTradeDrawdown": -288.84,
+        "IsWin": true
+      },
+      {
+        "Symbol": {
+          "value": "SPY",
+          "id": "SPY R735QTJ8XC9X",
+          "permtick": "SPY"
+        },
+        "EntryTime": "2025-01-22T01:00:00Z",
+        "EntryPrice": 464.63,
+        "Direction": 0,
+        "Quantity": 100,
+        "ExitTime": "2025-01-27T01:00:00Z",
+        "ExitPrice": 469.74,
+        "ProfitLoss": 511.0,
+        "TotalFees": 2.0,
+        "MAE": -232.31,
+        "MFE": 789.78,
+        "Duration": "5.00:00:00",
+        "EndTradeDrawdown": -278.78,
+        "IsWin": true
+      },
+      {
+        "Symbol": {
+          "value": "SPY",
+          "id": "SPY R735QTJ8XC9X",
+          "permtick": "SPY"
+        },
+        "EntryTime": "2025-01-27T19:00:00Z",
+        "EntryPrice": 471.97,
+        "Direction": 0,
+        "Quantity": 100,
+        "ExitTime": "2025-01-30T21:00:00Z",
+        "ExitPrice": 466.31,
+        "ProfitLoss": -566.0,
+        "TotalFees": 2.0,
+        "MAE": -801.99,
+        "MFE": 283.18,
+        "Duration": "3.02:00:00",
+        "EndTradeDrawdown": -849.18,
+        "IsWin": false
+      },
+      {
+        "Symbol": {
+          "value": "SPY",
+          "id": "SPY R735QTJ8XC9X",
+          "permtick": "SPY"
+        },
+        "EntryTime": "2025-01-31T21:00:00Z",
+        "EntryPrice": 468.1,
+        "Direction": 1,
+        "Quantity": 100,
+        "ExitTime": "2025-02-05T21:00:00Z",
+        "ExitPrice": 461.55,
+        "ProfitLoss": 655.0,
+        "TotalFees": 2.0,
+        "MAE": -234.05,
+        "MFE": 935.86,
+        "Duration": "5.00:00:00",
+        "EndTradeDrawdown": -280.86,
+        "IsWin": true
+      },
+      {
+        "Symbol": {
+          "value": "SPY",
+          "id": "SPY R735QTJ8XC9X",
+          "permtick": "SPY"
+        },
+        "EntryTime": "2025-02-06T15:00:00Z",
+        "EntryPrice": 462.23,
+        "Direction": 0,
+        "Quantity": 100,
+        "ExitTime": "2025-02-07T17:00:00Z",
+        "ExitPrice": 458.53,
+        "ProfitLoss": -370.0,
+        "TotalFees": 2.0,
+        "MAE": -601.12,
+        "MFE": 277.34,
+        "Duration": "1.02:00:00",
+        "EndTradeDrawdown": -647.34,
+        "IsWin": false
+      },
+      {
+        "Symbol": {
+          "value": "SPY",
+          "id": "SPY R735QTJ8XC9X",
+          "permtick": "SPY"
+        },
+        "EntryTime": "2025-02-10T17:00:00Z",
+        "EntryPrice": 458.92,
+        "Direction": 0,
+        "Quantity": 100,
+        "ExitTime": "2025-02-10T21:00:00Z",
+        "ExitPrice": 452.04,
+        "ProfitLoss": -688.0,
+        "TotalFees": 2.0,
+        "MAE": -917.46,
+        "MFE": 275.35,
+        "Duration": "0.04:00:00",
+        "EndTradeDrawdown": -963.35,
+        "IsWin": false
+      },
+      {
+        "Symbol": {
+          "value": "SPY",
+          "id": "SPY R735QTJ8XC9X",
+          "permtick": "SPY"
+        },
+        "EntryTime": "2025-02-11T15:00:00Z",
+        "EntryPrice": 451.55,
+        "Direction": 1,
+        "Quantity": 100,
+        "ExitTime": "2025-02-11T19:00:00Z",
+        "ExitPrice": 444.33,
+        "ProfitLoss": 722.0,
+        "TotalFees": 2.0,
+        "MAE": -225.78,
+        "MFE": 992.93,
+        "Duration": "0.04:00:00",
+        "EndTradeDrawdown": -270.93,
+        "IsWin": true
+      },
+      {
+        "Symbol": {
+          "value": "SPY",
+          "id": "SPY R735QTJ8XC9X",
+          "permtick": "SPY"
+        },
+        "EntryTime": "2025-02-12T19:00:00Z",
+        "EntryPrice": 446.07,
+        "Direction": 0,
+        "Quantity": 100,
+        "ExitTime": "2025-02-13T03:00:00Z",
+        "ExitPrice": 438.04,
+        "ProfitLoss": -803.0,
+        "TotalFees": 2.0,
+        "MAE": -1026.04,
+        "MFE": 267.64,
+        "Duration": "0.08:00:00",
+        "EndTradeDrawdown": -1070.64,
+        "IsWin": false
+      },
+      {
+        "Symbol": {
+          "value": "SPY",
+          "id": "SPY R735QTJ8XC9X",
+          "permtick": "SPY"
+        },
+        "EntryTime": "2025-02-17T03:00:00Z",
+        "EntryPrice": 437.24,
+        "Direction": 0,
+        "Quantity": 100,
+        "ExitTime": "2025-02-17T07:00:00Z",
+        "ExitPrice": 431.99,
+        "ProfitLoss": -525.0,
+        "TotalFees": 2.0,
+        "MAE": -743.62,
+        "MFE": 262.34,
+        "Duration": "0.04:00:00",
+        "EndTradeDrawdown": -787.34,
+        "IsWin": false
+      },
+      {
+        "Symbol": {
+          "value": "SPY",
+          "id": "SPY R735QTJ8XC9X",
+          "permtick": "SPY"
+        },
+        "EntryTime": "2025-02-18T01:00:00Z",
+        "EntryPrice": 433.11,
+        "Direction": 1,
+        "Quantity": 100,
+        "ExitTime": "2025-02-21T03:00:00Z",
+        "ExitPrice": 436.57,
+        "ProfitLoss": -346.0,
+        "TotalFees": 2.0,
+        "MAE": -562.56,
+        "MFE": 259.87,
+        "Duration": "3.02:00:00",
+        "EndTradeDrawdown": -605.87,
+        "IsWin": false
+      },
+      {
+        "Symbol": {
+          "value": "SPY",
+          "id": "SPY R735QTJ8XC9X",
+          "permtick": "SPY"
+        },
+        "EntryTime": "2025-02-24T03:00:00Z",
+        "EntryPrice": 435.33,
+        "Direction": 0,
+        "Quantity": 100,
+        "ExitTime": "2025-02-27T05:00:00Z",
+        "ExitPrice": 431.85,
+        "ProfitLoss": -348.0,
+        "TotalFees": 2.0,
+        "MAE": -565.66,
+        "MFE": 261.2,
+        "Duration": "3.02:00:00",
+        "EndTradeDrawdown": -609.2,
+        "IsWin": false
+      },
+      {
+        "Symbol": {
+          "value": "SPY",
+          "id": "SPY R735QTJ8XC9X",
+          "permtick": "SPY"
+        },
+        "EntryTime": "2025-03-03T05:00:00Z",
+        "EntryPrice": 431.15,
+        "Direction": 0,
+        "Quantity": 100,
+        "ExitTime": "2025-03-05T09:00:00Z",
+        "ExitPrice": 420.8,
+        "ProfitLoss": -1035.0,
+        "TotalFees": 2.0,
+        "MAE": -1250.58,
+        "MFE": 258.69,
+        "Duration": "2.04:00:00",
+        "EndTradeDrawdown": -1293.69,
+        "IsWin": false
+      },
+      {
+        "Symbol": {
+          "value": "SPY",
+          "id": "SPY R735QTJ8XC9X",
+          "permtick": "SPY"
+        },
+        "EntryTime": "2025-03-07T09:00:00Z",
+        "EntryPrice": 422.63,
+        "Direction": 1,
+        "Quantity": 100,
+        "ExitTime": "2025-03-12T09:00:00Z",
+        "ExitPrice": 432.77,
+        "ProfitLoss": -1014.0,
+        "TotalFees": 2.0,
+        "MAE": -1225.32,
+        "MFE": 253.58,
+        "Duration": "5.00:00:00",
+        "EndTradeDrawdown": -1267.58,
+        "IsWin": false
+      }
+    ]
+  }
+}

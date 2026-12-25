@@ -1,0 +1,42 @@
+Statement,Header,Field Name,Field Value
+Statement,Data,BrokerName,Interactive Brokers LLC
+Statement,Data,Title,Activity Statement
+Statement,Data,Period,"January 1, 2025 - March 31, 2025"
+Statement,Data,WhenGenerated,"2025-04-01, 08:15:00 EDT"
+Account Information,Header,Field Name,Field Value
+Account Information,Data,Name,Sample Trader
+Account Information,Data,Account,U0000001
+Account Information,Data,Base Currency,USD
+Trades,Header,DataDiscriminator,Asset Category,Currency,Symbol,Date/Time,Quantity,T. Price,C. Price,Proceeds,Comm/Fee,Basis,Realized P/L,MTM P/L,Code
+Trades,Data,Order,Stocks,USD,AAPL,"2025-01-06, 09:30:00",50,185.0000,185.0000,-9250.00,-0.50,9250.50,0,0,O
+Trades,Data,Order,Stocks,USD,AAPL,"2025-01-13, 09:30:00",-50,182.7800,182.7800,9139.00,-0.50,-9250.50,-112.00,0,C
+Trades,Data,Order,Stocks,USD,AAPL,"2025-01-14, 09:30:00",50,182.0900,182.0900,-9104.50,-0.50,9105.00,0,0,O
+Trades,Data,Order,Stocks,USD,AAPL,"2025-01-14, 17:30:00",-50,177.7200,177.7200,8886.00,-0.50,-9105.00,-219.50,0,C
+Trades,Data,Order,Stocks,USD,AAPL,"2025-01-15, 11:30:00",-50,177.2300,177.2300,8861.50,-0.50,-8861.00,0,0,O
+Trades,Data,Order,Stocks,USD,AAPL,"2025-01-20, 11:30:00",50,174.7500,174.7500,-8737.50,-0.50,8861.00,123.00,0,C
+Trades,Data,Order,Stocks,USD,AAPL,"2025-01-21, 11:30:00",50,174.1900,174.1900,-8709.50,-0.50,8710.00,0,0,O
+Trades,Data,Order,Stocks,USD,AAPL,"2025-01-21, 15:30:00",-50,171.0500,171.0500,8552.50,-0.50,-8710.00,-158.00,0,C
+Trades,Data,Order,Stocks,USD,AAPL,"2025-01-22, 09:30:00",50,170.5100,170.5100,-8525.50,-0.50,8526.00,0,0,O
+Trades,Data,Order,Stocks,USD,AAPL,"2025-01-27, 11:30:00",-50,167.9500,167.9500,8397.50,-0.50,-8526.00,-129.00,0,C
+Trades,Data,Order,Stocks,USD,AAPL,"2025-01-28, 05:30:00",-50,167.3200,167.3200,8366.00,-0.50,-8365.50,0,0,O
+Trades,Data,Order,Stocks,USD,AAPL,"2025-02-03, 05:30:00",50,164.9800,164.9800,-8249.00,-0.50,8365.50,116.00,0,C
+Trades,Data,Order,Stocks,USD,AAPL,"2025-02-04, 05:30:00",50,164.9400,164.9400,-8247.00,-0.50,8247.50,0,0,O
+Trades,Data,Order,Stocks,USD,AAPL,"2025-02-07, 07:30:00",-50,166.7500,166.7500,8337.50,-0.50,-8247.50,89.50,0,C
+Trades,Data,Order,Stocks,USD,AAPL,"2025-02-10, 01:30:00",50,167.3000,167.3000,-8365.00,-0.50,8365.50,0,0,O
+Trades,Data,Order,Stocks,USD,AAPL,"2025-02-10, 09:30:00",-50,170.9800,170.9800,8549.00,-0.50,-8365.50,183.00,0,C
+Trades,Data,Order,Stocks,USD,AAPL,"2025-02-11, 03:30:00",-50,170.8200,170.8200,8541.00,-0.50,-8540.50,0,0,O
+Trades,Data,Order,Stocks,USD,AAPL,"2025-02-11, 11:30:00",50,168.0900,168.0900,-8404.50,-0.50,8540.50,135.50,0,C
+Trades,Data,Order,Stocks,USD,AAPL,"2025-02-12, 11:30:00",50,167.5700,167.5700,-8378.50,-0.50,8379.00,0,0,O
+Trades,Data,Order,Stocks,USD,AAPL,"2025-02-12, 15:30:00",-50,170.2500,170.2500,8512.50,-0.50,-8379.00,133.00,0,C
+Trades,Data,Order,Stocks,USD,AAPL,"2025-02-14, 15:30:00",50,170.8700,170.8700,-8543.50,-0.50,8544.00,0,0,O
+Trades,Data,Order,Stocks,USD,AAPL,"2025-02-17, 17:30:00",-50,167.7900,167.7900,8389.50,-0.50,-8544.00,-155.00,0,C
+Trades,Data,Order,Stocks,USD,AAPL,"2025-02-19, 17:30:00",-50,168.2200,168.2200,8411.00,-0.50,-8410.50,0,0,O
+Trades,Data,Order,Stocks,USD,AAPL,"2025-02-19, 21:30:00",50,164.5200,164.5200,-8226.00,-0.50,8410.50,184.00,0,C
+Trades,Data,Order,Stocks,USD,AAPL,"2025-02-20, 21:30:00",50,163.9800,163.9800,-8199.00,-0.50,8199.50,0,0,O
+Trades,Data,Order,Stocks,USD,AAPL,"2025-02-25, 21:30:00",-50,161.5200,161.5200,8076.00,-0.50,-8199.50,-124.00,0,C
+Trades,Data,Order,Stocks,USD,AAPL,"2025-02-26, 21:30:00",50,162.1600,162.1600,-8108.00,-0.50,8108.50,0,0,O
+Trades,Data,Order,Stocks,USD,AAPL,"2025-03-03, 23:30:00",-50,158.2700,158.2700,7913.50,-0.50,-8108.50,-195.50,0,C
+Trades,Data,Order,Stocks,USD,AAPL,"2025-03-04, 17:30:00",-50,158.6400,158.6400,7932.00,-0.50,-7931.50,0,0,O
+Trades,Data,Order,Stocks,USD,AAPL,"2025-03-10, 17:30:00",50,162.4500,162.4500,-8122.50,-0.50,7931.50,-191.50,0,C
+Trades,SubTotal,,Stocks,USD,AAPL,,0,,,-305.50,-15.00,0,-320.50,0,
+Trades,Total,,Stocks,USD,,,,,,-305.50,-15.00,0,-320.50,0,
