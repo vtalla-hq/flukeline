@@ -4,8 +4,6 @@ import type { State } from './store'
 export const count = (n: number) => Math.round(n).toLocaleString('en-US')
 export const percent = (x: number, digits = 0) => `${(x * 100).toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits })}%`.replace('-', '−')
 export const chanceText = (p: number) => (p < 0.01 ? 'less than 1%' : p > 0.99 ? 'more than 99%' : `${Math.round(p * 100)}%`)
-/** "a 64% chance", "an 80% chance", "a less than 1% chance". */
-const aChance = (p: number) => { const t = chanceText(p); return `${/^(8|11%|18%)/.test(t) ? 'an' : 'a'} ${t} chance` }
 export const sharpe = (x: number) => (Math.abs(x) < 0.05 ? '0.0' : x.toFixed(1)).replace('-', '−')
 export const day = (t: number) => new Date(t).toLocaleDateString('en-US', { timeZone: 'UTC', year: 'numeric', month: 'short', day: 'numeric' })
 export function length(years: number): string {
@@ -30,7 +28,7 @@ export function headline(a: Analysis): string {
 }
 /** The assumption always travels with the number. */
 export const summary = (a: Analysis, s: Look): string =>
-  `If ${oneIn(s.settings.prior)} ideas like this ${s.settings.prior < 0.15 && s.settings.prior >= 0.095 ? 'has' : 'have'} a real edge and you tried ${versions(s.settings.tried)}${s.guessedTries ? ' (our guess)' : ''}, there's ${aChance(a.chance)} this one is luck.`
+  `If ${oneIn(s.settings.prior)} ideas like this ${s.settings.prior < 0.15 && s.settings.prior >= 0.095 ? 'has' : 'have'} a real edge and you tried ${versions(s.settings.tried)}${s.guessedTries ? ' (our guess)' : ''}, the chance this one is luck is ${chanceText(a.chance)}.`
 
 export function reasons(a: Analysis, s: Look): string[] {
   const out: string[] = [], n = a.sample.values.length, tried = s.settings.tried
@@ -47,7 +45,7 @@ export function reasons(a: Analysis, s: Look): string[] {
 
 export function nextSteps(a: Analysis, s: Look): { title: string; detail: string }[] {
   const out: { title: string; detail: string }[] = [], add = (title: string, detail: string) => out.push({ title, detail })
-  const have = a.sample.years - (a.heldEvidence?.years ?? 0), more = a.yearsNeeded - have
+  const have = a.sample.years, more = a.yearsNeeded - have
   if (a.suspicious) add('Hunt for a mistake first', 'Check that every signal only uses prices known at that moment, and that fills happen after the signal, not on the same bar.')
   if (s.settings.costsIncluded !== 'yes') add('Put costs in', 'Add commission, spread and slippage to the backtest, or use the cost box below.')
   if (a.why === 'no-profit') add('Move on, or change the idea', 'If you change it and test again, count that as another version.')
