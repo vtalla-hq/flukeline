@@ -2,6 +2,8 @@
 
 Good strategy, or good luck? Drop in a backtest and see how likely it is that the profit was a fluke.
 
+**Try it: [flukeline.vercel.app](https://flukeline.vercel.app)**
+
 ![A thousand random strategies as a sea of lines, with the luckiest one in orange](docs/home.png)
 
 Everything runs in your browser. Files are never uploaded. No file handy? The front page has 12 made-up strategies you can open in one click.
