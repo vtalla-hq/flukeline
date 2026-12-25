@@ -10,6 +10,12 @@ export interface State {
   settings: Settings
   /** True once the visitor has said they don't know how many versions they tried. */
   guessedTries: boolean
+  /** Nobody has said how many versions they tried yet. We never assume 1, the most flattering answer. */
+  unanswered: boolean
+  /** Pressed on without answering. */
+  nagged: boolean
+  /** Asked for the verdict on this file. */
+  asked: boolean
   /** Said yes to held-out data but kept tuning afterwards, so it can't count. */
   peeked: boolean
   analysis: Analysis | null
@@ -18,31 +24,36 @@ export interface State {
   /** Set for the built-in, made-up examples. */
   example: string | null
 }
-const blank: State = { source: null, parsed: null, settings: SETTINGS, guessedTries: false, peeked: false, analysis: null, busy: null, error: null, example: null }
+const blank: State = { source: null, parsed: null, settings: SETTINGS, guessedTries: false, unanswered: false, nagged: false, asked: false, peeked: false, analysis: null, busy: null, error: null, example: null }
 let state = blank
 const listeners = new Set<() => void>()
 const set = (s: Partial<State>) => { state = { ...state, ...s }; listeners.forEach(f => f()) }
 export const useStore = () => useSyncExternalStore(f => { listeners.add(f); return () => listeners.delete(f) }, () => state)
 export const getState = () => state
-export const reset = () => { job++; set(blank) }
 
 let job = 0
 const message = (e: unknown) => (e instanceof Error ? e.message : 'Something went wrong.')
+export const answered = () => !state.unanswered
+/** Called on the way to the verdict. False, with a message on screen, until the versions question is answered. */
+export const want = () => { set(state.unanswered ? { nagged: true } : { asked: true }); if (state.unanswered) document.querySelector<HTMLElement>('.tries-box')?.focus(); return !state.unanswered }
+export const clearError = () => { if (state.error) set({ error: null }) }
+export const lost = () => { if (!state.parsed) set({ error: "Your file was only in this tab's memory, so it's gone. Choose it again." }) }
 export const go = (to: string) => { location.hash = to }
 
 export async function open(source: Source, example: { name: string; settings: Partial<Settings> } | null = null): Promise<boolean> {
   const mine = ++job
-  set({ ...blank, source, busy: 'reading' })
+  // The last result stays until the new file has been read, so Back still works.
+  set({ busy: 'reading', error: null })
   try {
     const parsed = await read(source)
     if (mine !== job) return false
-    set({ parsed, busy: null, example: example?.name ?? null, settings: { ...SETTINGS, tried: parsed.variants?.names.length ?? 1, ...example?.settings } })
+    set({ ...blank, source, parsed, unanswered: !example && !parsed.variants, asked: !!example, example: example?.name ?? null, settings: { ...SETTINGS, tried: parsed.variants?.names.length ?? 1, ...example?.settings } })
     void refresh()
     return true
-  } catch (e) { if (mine === job) set({ busy: null, error: message(e), source: null }); return false }
+  } catch (e) { if (mine === job) set({ busy: null, error: message(e) }); return false }
 }
 export const openFile = async (file: File) => {
-  if (file.size > 60 * 1024 * 1024) { job++; set({ ...blank, error: 'That file is over 60 MB. Export daily results or the trade list instead of every tick.' }); return false }
+  if (file.size > 60 * 1024 * 1024) { job++; set({ busy: null, error: 'That file is over 60 MB. Export daily results or the trade list instead of every tick.' }); return false }
   return open({ name: file.name, bytes: new Uint8Array(await file.arrayBuffer()) })
 }
 
@@ -64,7 +75,7 @@ let timer = 0
 const later = () => { clearTimeout(timer); timer = window.setTimeout(() => void refresh(), 250) }
 
 /** Light changes update the verdict at once. The worker then redoes everything that depends on them. */
-export function change(s: Partial<Settings>, extra: Partial<Pick<State, 'guessedTries' | 'peeked'>> = {}) {
+export function change(s: Partial<Settings>, extra: Partial<Pick<State, 'guessedTries' | 'peeked' | 'unanswered'>> = {}) {
   const settings = { ...state.settings, ...s }, a = state.analysis
   const light = Object.keys(s).every(k => ['tried', 'similar', 'prior', 'edgeScale', 'costsIncluded'].includes(k))
   set({ settings, ...extra, analysis: a && light ? { ...a, ...rejudge(a, settings), settings } : a })

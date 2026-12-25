@@ -3,10 +3,10 @@ import { LineChart } from '../ui/charts'
 import type { DateOrder, Kind, Mapping, Parsed } from '../import/types'
 import { prepare, prepareVariants, type Every } from '../engine/prepare'
 import { Questions } from './Questions'
-import { change, editParsed, remap, useStore } from './store'
-import { count, day, length, money, percent } from './words'
+import { answered, change, editParsed, remap, useStore, want } from './store'
+import { count, day, gain, length, money } from './words'
 
-const KINDS: Record<Kind, string> = { returns: 'Returns', equity: 'Account value', trades: 'Trades' }
+const KINDS: Record<Kind | 'running', string> = { returns: 'Returns', equity: 'Account value', running: 'Running total return', trades: 'Trades' }
 const EVERY: Record<Every, string> = { day: 'day', week: 'week', month: 'month', trade: 'trade' }
 
 function Fix({ parsed: p }: { parsed: Parsed }) {
@@ -16,10 +16,10 @@ function Fix({ parsed: p }: { parsed: Parsed }) {
   return (
     <div className="fix">
       {m && <>
-        <label className="field"><span>This file holds</span><select value={m.kind} onChange={e => { const kind = e.target.value as Kind; put({ kind, unit: kind === 'returns' ? (m.unit === 'money' ? 'fraction' : m.unit) : 'money', variants: kind === 'trades' ? false : m.variants }) }}>{Object.entries(KINDS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+        <label className="field"><span>This file holds</span><select value={m.kind === 'equity' && m.unit !== 'money' ? 'running' : m.kind} onChange={e => { const v = e.target.value as Kind | 'running'; if (v === 'running') return put({ kind: 'equity', unit: 'fraction' }); const kind = v; put({ kind, unit: kind === 'returns' ? (m.unit === 'money' ? 'fraction' : m.unit) : 'money', variants: kind === 'trades' ? false : m.variants }) }}>{Object.entries(KINDS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
         {head.length > 1 && !m.variants && <label className="field"><span>Numbers are in</span><select value={m.value} onChange={e => put({ value: Number(e.target.value) })}>{cols}</select></label>}
         {head.length > 1 && <label className="field"><span>Dates are in</span><select value={m.date ?? ''} onChange={e => put({ date: e.target.value === '' ? null : Number(e.target.value) })}><option value="">No dates</option>{cols}</select></label>}
-        {m.kind !== 'equity' && <label className="field"><span>Numbers are written as</span><select value={m.unit} onChange={e => put({ unit: e.target.value as Mapping['unit'] })}><option value="fraction">Fractions, 0.01 is 1%</option><option value="percent">Percent, 1 is 1%</option>{m.kind === 'trades' && <option value="money">Money</option>}</select></label>}
+        {!(m.kind === 'equity' && m.unit === 'money') && <label className="field"><span>Numbers are written as</span><select value={m.unit} onChange={e => put({ unit: e.target.value as Mapping['unit'] })}><option value="fraction">Fractions, 0.01 is 1%</option><option value="percent">Percent, 1 is 1%</option>{m.kind === 'trades' && <option value="money">Money</option>}</select></label>}
         {m.date !== null && <label className="field"><span>Dates read as</span><select value={m.dateOrder} onChange={e => put({ dateOrder: e.target.value as DateOrder })}><option value="ymd">Year, month, day</option><option value="mdy">Month, day, year</option><option value="dmy">Day, month, year</option></select></label>}
         {m.kind !== 'trades' && head.filter((_, i) => i !== m.date).length > 1 && <label className="field"><span>Columns are</span><select value={m.variants ? 'v' : 'o'} onChange={e => put({ variants: e.target.value === 'v' })}><option value="o">One strategy</option><option value="v">Several versions</option></select></label>}
       </>}
@@ -31,7 +31,7 @@ function Fix({ parsed: p }: { parsed: Parsed }) {
 }
 
 export function Check() {
-  const { parsed: p, settings, error, busy, example, source } = useStore()
+  const { parsed: p, settings, error, busy, example, source, nagged } = useStore(), missing = nagged && !answered()
   const view = useMemo(() => {
     if (!p) return null
     try {
@@ -43,13 +43,13 @@ export function Check() {
   }, [p, settings])
   if (!p || !view) return null
   const rows = p.kind === 'trades' ? p.trades.length : p.points.length || p.variants?.times.length || 0
-  const s = view.s, format = (v: number) => (s?.unit === 'money' ? money(v, p.currency) : `${v >= 0 ? '+' : ''}${percent(v, Math.abs(v) < 0.1 ? 1 : 0)}`)
+  const s = view.s, format = (v: number) => (s?.unit === 'money' ? money(v, p.currency) : gain(v))
   return (
     <main className="wrap check">
       <section className="stack" style={{ '--gap': '18px' } as React.CSSProperties} aria-labelledby="read-title">
         <h1 id="read-title" className="h-mid">Here's what we read</h1>
         {example && <p className="flag">Made-up example: {example}</p>}
-        <p className="lead">{p.label}{source && source.name !== 'pasted' && !example ? `, ${source.name}` : ''}. {p.variants ? `${count(p.variants.names.length)} versions, ${count(p.variants.times.length)} rows each` : `${count(rows)} ${p.kind === 'trades' ? 'closed trades' : p.kind === 'equity' ? 'account values' : 'returns'}`}{s ? s.times ? `, ${day(s.times[0]!)} to ${day(s.times[s.times.length - 1]!)}.` : `, no dates. We're counting that as about ${length(s.years)}.` : '.'}</p>
+        <p className="lead">{p.label}{source && source.name !== 'pasted' && !example ? `, ${source.name}` : ''}. {p.variants ? `${count(p.variants.names.length)} versions, ${count(p.variants.times.length)} rows each` : `${count(rows)} ${p.kind === 'trades' ? 'closed trades' : p.kind === 'equity' ? 'account values' : rows === 1 ? 'return' : 'returns'}`}{s ? s.times ? `, ${day(s.times[0]!)} to ${day(s.times[s.times.length - 1]!)}.` : `, no dates. We're counting that as about ${length(s.years)}.` : '.'}</p>
         {s && view.curve && <div style={{ width: '100%' }}>
           {view.first && <p className="small quiet">Showing the first version, {view.first}.</p>}
           <LineChart values={view.curve} zero={0} label="Total profit over time" format={format} at={i => (s.times ? day(s.times[i]!) : `${p.kind === 'trades' ? 'Trade' : 'Row'} ${count(i + 1)}`)} /></div>}
@@ -62,7 +62,8 @@ export function Check() {
       <section className="stack ask" aria-labelledby="ask-title" style={{ '--gap': '32px' } as React.CSSProperties}>
         <h2 id="ask-title">Three quick questions</h2>
         <Questions />
-        <div className="row"><a className="btn solid" href="#/result" aria-disabled={!!view.problem || !!error || undefined} onClick={e => { if (view.problem || error) e.preventDefault() }}>{busy === 'checking' ? 'Checking' : 'See the verdict'}</a><a className="btn plain" href="#/">Use a different file</a></div>
+        <div className="row"><a className="btn solid" href="#/result" aria-disabled={!!view.problem || !!error || undefined} onClick={e => { if (view.problem || error || !want()) e.preventDefault() }}>{busy === 'checking' ? 'Checking' : 'See the verdict'}</a><a className="btn plain" href="#/start">Use a different file</a></div>
+        {missing && <p role="alert" className="alert">Say how many versions you tried first, or press "No idea". It changes the answer more than anything else.</p>}
       </section>
     </main>
   )

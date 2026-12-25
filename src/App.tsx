@@ -1,6 +1,6 @@
 import { Component, lazy, Suspense, useEffect, useRef, type ReactNode } from 'react'
-import { usePage, type Page } from './app/router'
-import { useStore } from './app/store'
+import { pageOf, useHash, type Page } from './app/router'
+import { clearError, lost, useStore } from './app/store'
 import { Home } from './landing/Home'
 import { Logo } from './ui/Logo'
 
@@ -27,9 +27,14 @@ const flipTheme = () => {
 }
 
 export function App() {
-  const page = usePage(), { parsed } = useStore(), main = useRef<HTMLDivElement>(null), first = useRef(true)
-  // Results live in memory only, so a reload on those pages starts over.
-  const shown: Page = (page === 'check' || page === 'result') && !parsed ? 'home' : page
+  const hash = useHash(), page = pageOf(hash), { parsed, asked } = useStore(), main = useRef<HTMLDivElement>(null), first = useRef(true)
+  // Results live in memory only, so a reload on those pages starts over. A verdict nobody asked for goes to its questions first.
+  const shown: Page = (page === 'check' || page === 'result') && !parsed ? 'home' : page === 'result' && !asked ? 'check' : page
+  useEffect(() => {
+    if ((page === 'check' || page === 'result') && !parsed) { lost(); location.replace('#/start') } else if (page === 'result' && !asked) location.replace('#/check')
+  }, [page, parsed, asked])
+  useEffect(() => { if (shown === 'home') return clearError }, [shown])
+  useEffect(() => { if (hash === '#/start' && shown === 'home') { const t = setTimeout(() => { document.getElementById('check')?.scrollIntoView(); document.querySelector<HTMLElement>('#check .btn')?.focus({ preventScroll: true }) }); return () => clearTimeout(t) } }, [hash, shown])
   useEffect(() => {
     document.title = TITLES[shown]
     if (first.current) { first.current = false; return }

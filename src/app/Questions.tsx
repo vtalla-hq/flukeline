@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useId, useState } from 'react'
 import { change, useStore } from './store'
 import { count } from './words'
 
@@ -14,13 +14,18 @@ export function Pick<T extends string>({ name, value, options, onPick }: { name:
 }
 
 export function TriesSlider({ label }: { label: string }) {
-  const { settings, parsed } = useStore(), least = parsed?.variants?.names.length ?? 1, id = useId()
+  const { settings, parsed, unanswered } = useStore(), least = parsed?.variants?.names.length ?? 1, id = useId()
+  // What is being typed. Kept apart from the setting so the box can be empty for a moment.
+  const [draft, setDraft] = useState<string | null>(null), n = Number(draft), wrong = draft !== null && draft !== '' && !(Number.isInteger(n) && n >= least)
+  const say = (tried: number) => change({ tried }, { guessedTries: false, unanswered: false })
   return (
     <div className="tries">
       <label htmlFor={id}>{label}</label>
-      <input className="tries-box num" type="number" inputMode="numeric" aria-label={`${label}, type a number`} min={least} max={1000000} value={settings.tried} onChange={e => { const v = Math.floor(Number(e.target.value)); if (v >= 1) change({ tried: Math.min(1e6, Math.max(least, v)) }, { guessedTries: false }) }} />
-      <input id={id} type="range" min={0} max={100} value={toSlider(settings.tried)} aria-valuetext={`${count(settings.tried)} versions`} onChange={e => change({ tried: Math.max(least, fromSlider(Number(e.target.value))) }, { guessedTries: false })} />
-      <div className="tries-ends small" aria-hidden="true"><span>1</span><span>10</span><span>100</span><span>1,000</span><span>10,000</span></div>
+      <input className="tries-box" type="text" inputMode="numeric" autoComplete="off" aria-label={`${label}, type a number`} aria-invalid={wrong || undefined} aria-describedby={wrong ? `${id}w` : undefined} placeholder="How many?" value={draft ?? (unanswered ? '' : String(settings.tried))}
+        onChange={e => { const text = e.target.value.replace(/[,\s]/g, ''), v = Number(text); setDraft(text); if (text && Number.isInteger(v) && v >= least) say(Math.min(1e6, v)) }} onBlur={() => setDraft(null)} />
+      <input id={id} type="range" min={0} max={100} value={unanswered ? 0 : toSlider(settings.tried)} aria-valuetext={unanswered ? 'Not answered yet' : `${count(settings.tried)} versions`} onChange={e => { setDraft(null); say(Math.max(least, fromSlider(Number(e.target.value)))) }} />
+      <div className="tries-ends small" aria-hidden="true">{[1, 10, 100, 1000, 10000].map((x, i) => <span key={x} style={{ '--at': i / 4 } as React.CSSProperties}>{count(x)}</span>)}</div>
+      {wrong && <p id={`${id}w`} role="alert" className="small">Enter a whole number, {least > 1 ? `${count(least)} or more, since your file has that many` : '1 or more'}.</p>}
     </div>
   )
 }
@@ -33,7 +38,7 @@ export function Questions() {
         <legend>How many versions did you try?</legend>
         <p className="quiet">Count every setting, filter, market and timeframe you tested, including ones you threw away. An optimiser run counts each combination.</p>
         <TriesSlider label="Versions tried" />
-        <div className="row"><button type="button" className="btn" aria-pressed={guessedTries} onClick={() => change({ tried: Math.max(GUESS, parsed?.variants?.names.length ?? 1) }, { guessedTries: true })}>No idea</button>{guessedTries && <p className="small quiet">We'll use {count(s.tried)}. You can see how much it matters on the next page.</p>}</div>
+        <div className="row"><button type="button" className="btn" aria-pressed={guessedTries} onClick={() => change({ tried: Math.max(GUESS, parsed?.variants?.names.length ?? 1) }, { guessedTries: true, unanswered: false })}>No idea</button>{guessedTries && <p className="small quiet">We'll use {count(s.tried)}. You can see how much it matters on the next page.</p>}</div>
       </fieldset>
       <fieldset className="stack">
         <legend>Are trading costs included?</legend>
