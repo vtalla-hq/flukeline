@@ -1,10 +1,10 @@
 import type { Parsed } from '../import/types'
-import { byYear, concentration, halves, sharpeRange, TOO_GOOD, warnings, type Concentration, type Halves, type Warning } from './checks'
+import { byYear, concentration, halves, sharpeRange, warnings, type Concentration, type Halves, type Warning } from './checks'
 import { chanceOfLuck, DEFAULTS, logBayes, separateTries, zNeeded, type Assumptions, type Track } from './luck'
 import { NO_EXTRAS, prepare, prepareVariants, type Options, type Sample } from './prepare'
 import { rng } from './random'
 import { pbo, spa, type Pbo, type Spa } from './selection'
-import { dsr, evidence, expectedMax, minTrackRecord, moments, psr, triesFor, type Evidence, type Moments } from './stats'
+import { dsr, evidence, expectedMax, minTrackRecord, moments, psr, type Evidence, type Moments } from './stats'
 
 export type Verdict = 'real' | 'maybe' | 'luck' | 'thin'
 export const REAL_AT = 0.1, LUCK_AT = 0.7, MIN_COUNT = 30, STRONG = 2
@@ -27,7 +27,8 @@ export function rule(chosen: Track, held: Track | undefined, count: number, prof
   if (tries > 1 && chosen.z < expectedMax(tries) && (!held || held.z < 1)) return say('luck', 'below-line')
   const years = chosen.years + (held?.years ?? 0)
   // Even a strong strategy would usually fail on a record this short, so failing says little.
-  if (zNeeded(years, tries, a.prior, a.edgeScale, REAL_AT) > STRONG * Math.sqrt(years)) return say('thin', 'short')
+  // Judged as a first try, so that trying more versions can never improve the verdict.
+  if (zNeeded(years, 1, a.prior, a.edgeScale, REAL_AT) > STRONG * Math.sqrt(years)) return say('thin', 'short')
   return chance > LUCK_AT ? say('luck', 'odds') : say('maybe', 'odds')
 }
 
@@ -59,7 +60,10 @@ export interface Analysis {
 
 export const CURVE_AT = [1, 2, 3, 5, 7, 10, 15, 20, 30, 50, 70, 100, 150, 200, 300, 500, 700, 1000, 1500, 2000, 3000, 5000, 7000, 10000]
 
-const cut = (s: Sample, from: number, to: number): Sample => ({ ...s, values: s.values.slice(from, to), times: s.times?.slice(from, to) ?? null, counts: s.counts.slice(from, to), years: s.years * (to - from) / s.values.length })
+function cut(s: Sample, from: number, to: number): Sample {
+  const n = s.values.length, t = s.times, at = (i: number) => (i >= n ? 1 : t ? (t[i]! - t[0]!) / (t[n - 1]! - t[0]! || 1) : i / n)
+  return { ...s, values: s.values.slice(from, to), times: t?.slice(from, to) ?? null, counts: s.counts.slice(from, to), years: Math.max(1 / 365.25, s.years * (at(to) - at(from))) }
+}
 
 export function analyze(parsed: Parsed, settings: Settings = SETTINGS): Analysis {
   const set = prepareVariants(parsed, settings)
@@ -74,11 +78,11 @@ export function analyze(parsed: Parsed, settings: Settings = SETTINGS): Analysis
     const columns = parts.map(s => Float64Array.from(s.values)), work = columns.length * split
     const test = spa(columns, rng(7), Math.max(200, Math.min(1000, Math.round(4e8 / work))))
     const blocks = split >= 160 ? 16 : split >= 80 ? 10 : 0
-    variants = { names: set.names, sharpes: ms.map(m => m.sharpe * Math.sqrt(split / parts[0]!.years)), best, separate: test.separate, spa: test, pbo: blocks && columns.length >= 4 ? pbo(columns, blocks) : null }
+    variants = { names: set.names, sharpes: ms.map(m => m.sharpe * Math.sqrt(split / parts[0]!.years)), best, separate: test.separate, spa: test, pbo: blocks && columns.length >= 10 ? pbo(columns, blocks) : null }
     perVersion = test.separate / columns.length
   }
   const sample = all[best]!, chosen = chosenOf(sample), m = moments(chosen.values), whole = heldCount ? moments(sample.values) : m
-  if (!(whole.sd > 0)) throw new Error('Every result is the same, so there is nothing to test. Check that the right column was picked.')
+  if (!(whole.sd > 1e-9 * Math.abs(whole.mean))) throw new Error('Every result is the same, so there is nothing to test. Check that the right column was picked.')
   const ev = evidence(chosen.values, m), track: Track = { z: ev.z, years: chosen.years }
   let heldEvidence: Analysis['heldEvidence'] = null, heldTrack: Track | undefined
   if (heldCount) {
@@ -87,16 +91,19 @@ export function analyze(parsed: Parsed, settings: Settings = SETTINGS): Analysis
   }
   const triesAt = (tried: number, similar = settings.similar) => (variants ? Math.max(1, perVersion * Math.max(tried, variants.names.length)) : separateTries(tried, similar))
   const tries = triesAt(settings.tried)
-  const judge = (n: number, t: Track = track) => rule(t, heldTrack, total, whole.mean > 0, n, settings)
+  const judge = (n: number) => rule(track, heldTrack, total, whole.mean > 0, n, settings)
   const ruling = judge(tries)
 
   const yearly = Math.sqrt(chosen.values.length / chosen.years), perZ = ev.z > 0 ? m.sharpe * yearly / ev.z : 1 / Math.sqrt(chosen.years)
+  /** Largest number of versions tried for which `ok` holds, given that it holds at one. */
+  const matching = (ok: (tried: number) => boolean) => { let lo = 0, hi = 30; for (let i = 0; i < 40; i++) { const x = (lo + hi) / 2; if (ok(Math.exp(x))) lo = x; else hi = x } return Math.floor(Math.exp(lo) + 1e-6) }
   let triesToFail = 0
-  if (judge(1).verdict === 'real') { let lo = 0, hi = 30; for (let i = 0; i < 40; i++) { const x = (lo + hi) / 2; if (judge(Math.exp(x)).verdict === 'real') lo = x; else hi = x } triesToFail = Math.floor(Math.exp(lo) + 1e-6) }
+  if (judge(triesAt(1)).verdict === 'real') triesToFail = matching(n => judge(triesAt(n)).verdict === 'real')
 
   // Same yearly Sharpe, longer record.
   let yearsNeeded = Infinity
-  if (ev.z > 0) for (let y = 0.25; y <= 200; y *= 1.03) if (chanceOfLuck({ z: ev.z * Math.sqrt(y / chosen.years), years: y }, tries, settings.prior, settings.edgeScale) <= REAL_AT) { yearsNeeded = y; break }
+  const overall = heldTrack ? { z: (ev.z * Math.sqrt(track.years) + heldTrack.z * Math.sqrt(heldTrack.years)) / Math.sqrt(track.years + heldTrack.years), years: track.years + heldTrack.years } : track
+  if (overall.z > 0) for (let y = 0.25; y <= 200; y *= 1.03) if (chanceOfLuck({ z: overall.z * Math.sqrt(y / overall.years), years: y }, tries, settings.prior, settings.edgeScale) <= REAL_AT) { yearsNeeded = y; break }
 
   const items = sample.trades ?? sample.values, average = items.reduce((a, b) => a + b, 0) / items.length
   const per = sample.trades ? 'trade' as const : 'year' as const, toZero = Math.max(0, per === 'trade' ? average : average * items.length / sample.years)
@@ -110,18 +117,18 @@ export function analyze(parsed: Parsed, settings: Settings = SETTINGS): Analysis
     let lo = 0, hi = toZero; for (let i = 0; i < 14; i++) { const x = (lo + hi) / 2; if (still(x)) lo = x; else hi = x } toLose = lo
   }
 
-  const warn = warnings(sample, whole), sharpe = m.sharpe * yearly
+  const sharpe = m.sharpe * yearly, range = sharpeRange(chosen), warn = warnings(sample, whole, range[0])
   return {
-    ...ruling, suspicious: ruling.verdict === 'real' && (sharpe > TOO_GOOD || warn.some(w => w.serious)),
+    ...ruling, suspicious: ruling.verdict === 'real' && warn.some(w => w.serious),
     sample, moments: m, evidence: ev, heldEvidence,
-    sharpe, sharpeRange: sharpeRange(chosen), luckLine: expectedMax(tries) * perZ, bar: zNeeded(chosen.years, tries, settings.prior, settings.edgeScale, REAL_AT) * perZ,
-    tries, triesToFail, triesToMatch: triesFor(ev.z),
-    chanceRange: [chanceOfLuck(track, separateTries(settings.tried, true), settings.prior, settings.edgeScale, heldTrack), chanceOfLuck(track, Math.max(1, settings.tried), settings.prior, settings.edgeScale, heldTrack)],
+    sharpe, sharpeRange: range, luckLine: expectedMax(tries) * perZ, bar: zNeeded(chosen.years, tries, settings.prior, settings.edgeScale, REAL_AT) * perZ,
+    tries, triesToFail, triesToMatch: matching(n => expectedMax(triesAt(n)) < ev.z),
+    chanceRange: [judge(triesAt(settings.tried, true)).chance, judge(triesAt(settings.tried, false)).chance],
     yearsNeeded,
     curve: CURVE_AT.map(tried => { const n = triesAt(tried), r = judge(n); return { tried, chance: r.chance, line: expectedMax(n) * perZ, verdict: r.verdict } }),
     priorCurve: [0.01, 0.02, 0.05, 0.1, 0.2, 0.3, 0.5].map(prior => ({ prior, chance: chanceOfLuck(track, tries, prior, settings.edgeScale, heldTrack) })),
     costs: { average, toZero, toLose, per },
-    concentration: concentration(sample, whole), halves: halves(sample), years: byYear(sample), warnings: warn,
+    concentration: concentration(sample), halves: halves(sample), years: byYear(sample), warnings: warn,
     maths: { psr: psr(m), dsr: tries > 1 ? dsr(m, tries, 1 / m.n) : null, minTrack: minTrackRecord(m), bayes: Math.exp(Math.min(700, logBayes(ev.z, chosen.years, settings.edgeScale))) },
     variants, settings,
   }

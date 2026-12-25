@@ -3,7 +3,7 @@
 Done before any app code. This page holds the decisions. The full notes, with page numbers and quotes, are in:
 
 - [research/methods.md](research/methods.md): the original papers, exact formulas, when each breaks
-- [research/worked-examples.json](research/worked-examples.json): 182 printed examples from those papers, used as unit tests
+- [research/worked-examples.json](research/worked-examples.json): 182 printed examples from those papers. The ones for formulas we use are unit tests
 - [research/formats.md](research/formats.md): real export formats and where each header was checked
 - [research/users-competitors.md](research/users-competitors.md): forum threads and other tools
 
@@ -38,7 +38,7 @@ To say "chance it's luck" you need a starting assumption. Ours is on screen besi
 
 1. Work out how many standard errors the average is above zero, two ways: adjusted for skew and fat tails, and adjusted for related days. Keep the lower one.
 2. Turn that, the length of the record and the number of separate tries into a chance of luck. Held-out data that was looked at once is pooled in, because both stretches share one true edge.
-3. Say **looks real** at 10% or less. Say **probably luck** if it loses money, falls below the luck line, or is over 70%. Say **not enough data** below 30 results, or when even a strong strategy (Sharpe 2) would usually fail on a record this short. Otherwise **could easily be luck**.
+3. In this order: **probably luck** if it loses money; **not enough data** below 30 results; **looks real** at 10% or less; **probably luck** below the luck line; **not enough data** when even a strong strategy (Sharpe 2) would usually fail on a record this short as a first try, which is just under three years; **probably luck** over 70%; otherwise **could easily be luck**. More tries can never improve the verdict.
 
 `npm run calibrate` tests exactly this rule. The results are in the README and on the method page.
 

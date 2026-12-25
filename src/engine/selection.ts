@@ -61,6 +61,7 @@ export interface Spa { p: number; lower: number; upper: number; separate: number
 export function spa(columns: ArrayLike<number>[], r: Rng, draws = 1000): Spa {
   const n = columns[0]!.length, ms = columns.map(c => moments(c))
   const keep = columns.map((_, k) => k).filter(k => ms[k]!.sharpe !== 0)
+  if (!keep.length) return { p: 1, lower: 1, upper: 1, separate: 1, block: 1, draws: 0 }
   const order = [...keep].sort((a, b) => ms[b]!.sharpe - ms[a]!.sharpe)
   const block = Math.max(1, ...order.slice(0, 5).map(k => blockLength(columns[k]!)))
   const q = 1 / block, root = Math.sqrt(n)

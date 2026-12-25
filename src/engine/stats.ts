@@ -22,7 +22,7 @@ export const minTrackRecord = (m: Shape, benchmark = 0, confidence = 0.95) =>
   m.sharpe <= benchmark ? Infinity : 1 + shapeFactor(m) * (quantile(confidence) / (m.sharpe - benchmark)) ** 2
 
 /** Expected best of n independent standard normals (Bailey and Lopez de Prado 2014, eq 1). Zero for a single try. */
-export const expectedMax = (n: number) => (n <= 1 ? 0 : Math.max(0, (1 - EULER) * quantile(1 - 1 / n) + EULER * quantile(1 - 1 / (n * Math.E))))
+export const expectedMax = (n: number) => (n <= 1 ? 0 : Math.max(0, -(1 - EULER) * quantile(1 / n) - EULER * quantile(1 / (n * Math.E))))
 /** Deflated Sharpe ratio. `trialVar` is the variance of the per-period Sharpes across the versions tried. */
 export const dsr = (m: Shape & { n: number }, trials: number, trialVar: number) => psr(m, Math.sqrt(trialVar) * expectedMax(trials))
 

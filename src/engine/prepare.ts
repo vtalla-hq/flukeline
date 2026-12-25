@@ -60,6 +60,11 @@ const add = (a: number, b: number) => a + b
 
 function fromSeries(values: number[], times: (number | null)[], o: Options, notes: string[]): Sample {
   let v = values, t: number[] | null = null
+  const missing = times.reduce<number>((n, x) => n + (x === null ? 1 : 0), 0)
+  if (missing && missing < values.length / 2) {
+    notes.push(`Left out ${missing} ${missing === 1 ? 'row' : 'rows'} with no readable date.`)
+    v = values = values.filter((_, i) => times[i] !== null); times = times.filter(x => x !== null)
+  } else if (missing && missing < values.length) notes.push('Most dates could not be read, so all of them are ignored.')
   const known = values.length > 1 && times.every(x => x !== null)
   if (known) {
     const all = times as number[], d = daily(values, all, compound)
@@ -73,9 +78,15 @@ function fromSeries(values: number[], times: (number | null)[], o: Options, note
 }
 
 function fromTrades(list: Trade[], start: number | null, o: Options, notes: string[]): Sample {
-  const money = list.every(x => x.pnl !== null)
-  const usable = money ? list : list.filter(x => x.ret !== null)
-  if (usable.length < list.length) notes.push(`Left out ${list.length - usable.length} trades with no percentage.`)
+  const has = (k: 'pnl' | 'ret' | 'exit', l = list) => l.filter(x => x[k] !== null)
+  const money = has('pnl').length >= has('ret').length
+  let usable = has(money ? 'pnl' : 'ret')
+  if (usable.length < 2) throw new Error('Fewer than two trades here have a profit or a percentage.')
+  const skipped = (n: number, what: string) => notes.push(`Left out ${n} ${n === 1 ? 'trade' : 'trades'} with no ${what}.`)
+  if (usable.length < list.length) skipped(list.length - usable.length, money ? 'profit' : 'percentage')
+  const closed = has('exit', usable)
+  if (closed.length < usable.length && closed.length > usable.length / 2) { skipped(usable.length - closed.length, 'readable exit date'); usable = closed }
+  else if (closed.length && closed.length < usable.length) notes.push('Most exit dates could not be read, so all of them are ignored.')
   const net = usable.map(x => (money ? x.pnl! : x.ret!) - o.costPerTrade)
   let values = net, unit: Sample['unit'] = money ? 'money' : 'fraction'
   if (money && start && start > 0) {
@@ -92,8 +103,10 @@ function fromTrades(list: Trade[], start: number | null, o: Options, notes: stri
   }
   const d = daily(values, usable.map(x => x.exit!), add)
   if (d.v.length < values.length) notes.push(`Trades closed on the same day are counted together: ${values.length.toLocaleString('en-US')} trades on ${d.v.length.toLocaleString('en-US')} days.`)
-  const first = Math.min(d.t[0]!, ...usable.slice(0, 50).map(x => x.entry ?? Infinity))
-  const years = Math.max(((d.t[d.t.length - 1]! + DAY) - first) / YEAR, 1 / 365.25)
+  // An entry long before anything else is a typo or an empty date, not an early start.
+  const last = d.t[d.t.length - 1]!, earliest = d.t[0]! - Math.max(last - d.t[0]!, 60 * DAY)
+  const first = usable.reduce((a, x) => (x.entry !== null && x.entry >= earliest && x.entry < a ? x.entry : a), d.t[0]!)
+  const years = Math.max((last + DAY - first) / YEAR, 1 / 365.25)
   const v = unit === 'fraction' && o.hurdle ? d.v.map(x => x - o.hurdle * years / d.v.length) : d.v
   return { values: v, times: d.t, counts: d.c, unit, years, dated, every: 'day', trades: net, tradeUnit: money ? 'money' : 'fraction', notes }
 }
@@ -122,6 +135,7 @@ export function prepare(p: Pick<Parsed, 'kind' | 'trades' | 'points' | 'starting
 export function prepareVariants(p: Parsed, o: Options = NO_EXTRAS): { names: string[]; samples: Sample[] } | null {
   if (!p.variants || p.variants.columns.length < 2) return null
   const { names, times, columns } = p.variants
-  const samples = columns.map(c => prepare({ kind: p.kind, trades: [], points: c.map((v, i) => ({ t: times[i] ?? null, v })), startingBalance: null }, o))
+  // Version columns are always returns by now, whatever the file held.
+  const samples = columns.map(c => prepare({ kind: 'returns', trades: [], points: c.map((v, i) => ({ t: times[i] ?? null, v })), startingBalance: null }, o))
   return { names, samples }
 }
