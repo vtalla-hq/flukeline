@@ -142,4 +142,20 @@ describe('found in review', () => {
     const s = { settings: SETTINGS, guessedTries: false, peeked: false }, say = (tail: number[]) => reasons(run(series([...wave, ...tail]), { held: tail.length / (600 + tail.length) }), s).join(' ')
     expect(say(Array(150).fill(0))).toMatch(/Nothing happened/); expect(say(Array.from({ length: 150 }, (_, i) => (i % 2 ? 0.01 : -0.012)))).toMatch(/lost money on the data/)
   })
+  test('a growth factor or a one-word cumret is an account curve', () => {
+    const c = curve(wave, 1); for (const [h, k] of [['cumulative_return', 0], ['cum_returns', 0], ['cumret', 1]] as const) { const p = csv(`date,${h}`, c.map((v, i) => [day(i), (v - k).toFixed(6)])); expect(p.kind).toBe('equity'); expect(p.points[599]!.v / p.points[0]!.v).toBeCloseTo(c[599]! / c[0]!, 3) }
+  })
+  test('"total" can mean the total for one day', () => {
+    expect(csv('date,total_return', strat.map((v, i) => [day(i), v.toFixed(6)])).kind).toBe('returns'); expect(csv('date,total pnl', strat.map((v, i) => [day(i), (v * 1e4).toFixed(2)])).kind).toBe('trades')
+  })
+  test('one named strategy among many market columns is the one judged', () => {
+    const p = csv('date,log_ret,simple_ret,weight_ret,strategy', strat.map((v, i) => [day(i), ...[1, 1.01, 0.5].map(k => (market[i]! * k).toFixed(6)), v.toFixed(6)])); expect(p.variants).toBeNull(); expect(p.points[9]!.v).toBeCloseTo(strat[9]!, 5)
+    expect(csv('date,strategy_a,strategy_b,strategy_c', strat.map((v, i) => [day(i), v, market[i]!, v / 2])).variants?.names).toHaveLength(3); expect(csv('date,ret,max_drawdown', strat.map((v, i) => [day(i), v, -Math.abs(v)])).variants).toBeNull()
+  })
+  test('changing one setting does not add columns', () => { const text = new TextEncoder().encode(['date,v1,v2,v3,close', ...strat.map((v, i) => [day(i), v, market[i]!, v / 2, close[i]!].join(','))].join('\n')), p = parseFile(text, 'x.csv'); expect(p.variants?.names).toHaveLength(3); expect(parseFile(text, 'x.csv', p.mapping!).variants?.names).toHaveLength(3) })
+  test('dated pastes with decimal commas', () => { const p = parseText('01.01.2020 2,54%\n15.01.2020 -1,10%\n16.01.2020 0,30%'); expect(p.points[0]!.v).toBeCloseTo(0.0254, 9); expect(p.points[0]!.t).toBe(Date.UTC(2020, 0, 1)) })
+  test('a bar no Sharpe can reach is said in words', () => { const a = run(example('34-trades-tradingview.csv')), s = { settings: SETTINGS, guessedTries: false, peeked: false }; expect(a.bar === Infinity || a.bar < 30).toBe(true); expect(reasons(a, s).join()).not.toMatch(/∞|Infinity|512/) })
+  test('the picture agrees with the rule, and "long enough" is at least 30 results', () => {
+    for (let k = 0; k < 60; k++) { const n = [24, 60, 120, 700][k % 4]!, a = run(series(small(track('crash', n, (k % 5), rng(k + 90)))), { tried: 1 + k % 12 }); if (a.why === 'below-line') expect(a.sharpe).toBeLessThan(a.luckLine); expect(a.yearsNeeded * n / a.sample.years).toBeGreaterThanOrEqual(29.99) }
+  })
 })

@@ -32,15 +32,22 @@ export function rule(chosen: Track, held: Track | undefined, count: number, prof
   return chance > LUCK_AT ? say('luck', 'odds') : say('maybe', 'odds')
 }
 
+/** `bar` is Infinity when a short record leans so much on a few big wins that no Sharpe would do. */
 /** Yearly Sharpe that no-edge versions would typically reach, and the one this record would need to look real. */
 function lines(m: Moments, ev: Evidence, years: number, tries: number, a: Pick<Assumptions, 'prior' | 'edgeScale'>, held?: Track) {
-  const luckLine = expectedMax(tries) * ev.inflation / Math.sqrt(years)
   let need = zNeeded(years, tries, a.prior, a.edgeScale, REAL_AT)
   if (held) { let lo = -10, hi = 40; for (let i = 0; i < 24; i++) { const z = (lo + hi) / 2; if (chanceOfLuck({ z, years }, tries, a.prior, a.edgeScale, held) <= REAL_AT) hi = z; else lo = z } need = hi }
-  const yearly = Math.sqrt(m.n / years), ok = (s: number) => strength({ ...m, sharpe: s / yearly }, ev.link).z >= need
-  let lo = 0, hi = 4; while (hi < 500 && !ok(hi)) hi *= 2
-  for (let i = 0; i < 24; i++) { const s = (lo + hi) / 2; if (ok(s)) hi = s; else lo = s }
-  return { luckLine, bar: hi }
+  // Both go through the same sums as the verdict, so the picture can't disagree with it.
+  const yearly = Math.sqrt(m.n / years), sharpeFor = (z: number) => {
+    if (z <= 0) return 0
+    const ok = (s: number) => strength({ ...m, sharpe: s / yearly }, ev.link).z >= z
+    let lo = 0, hi = 4; while (hi < 500 && !ok(hi)) hi *= 2
+    if (!ok(hi)) return Infinity
+    for (let i = 0; i < 24; i++) { const s = (lo + hi) / 2; if (ok(s)) hi = s; else lo = s }
+    return hi
+  }
+  const top = expectedMax(tries), line = sharpeFor(top)
+  return { luckLine: Number.isFinite(line) ? line : top * ev.inflation / Math.sqrt(years), bar: sharpeFor(need) }
 }
 
 export interface Analysis {
@@ -121,6 +128,8 @@ export function analyze(parsed: Parsed, settings: Settings = SETTINGS): Analysis
   const overall = heldTrack ? { z: (ev.z * Math.sqrt(track.years) + heldTrack.z * Math.sqrt(heldTrack.years)) / Math.sqrt(track.years + heldTrack.years), years: track.years + heldTrack.years } : track
   const enough = (y: number) => chanceOfLuck({ z: overall.z * Math.sqrt(y / overall.years), years: y }, tries, settings.prior, settings.edgeScale) <= REAL_AT
   if (overall.z > 0) for (let y = 0.25; y <= 200; y *= 1.03) if (enough(y)) { let lo = y / 1.03, hi = y; for (let i = 0; i < 12; i++) { const x = (lo + hi) / 2; if (enough(x)) hi = x; else lo = x } yearsNeeded = hi; break }
+  // Never less than it takes to collect enough results to judge at all.
+  yearsNeeded = Math.max(yearsNeeded, MIN_COUNT * sample.years / total)
   if (ruling.verdict === 'real') yearsNeeded = Math.min(yearsNeeded, overall.years)
 
   const items = sample.trades ?? sample.values, average = items.reduce((a, b) => a + b, 0) / items.length
