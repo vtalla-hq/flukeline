@@ -69,8 +69,8 @@ export function FlipChart({ points, now, label }: { points: { tried: number; cha
         <LazyMotion features={domAnimation} strict>
           <m.path initial={false} animate={{ d: points.map((p, i) => `${i ? 'L' : 'M'}${x(p.tried).toFixed(1)} ${y(p.chance).toFixed(1)}`).join('') }} transition={move} className="sea-line" />
           <m.line initial={false} animate={{ x1: x(now.tried), x2: x(now.tried), y1: y(now.chance) }} transition={move} y2={y(0)} className="hair" />
-          <text x={w - right - 4} y={y(0.7) - 7} textAnchor="end" className="on-line">Probably luck above this line</text>
-          <text x={w - right - 4} y={y(0.1) - 7} textAnchor="end" className="on-line">Looks real below this line</text>
+          <text x={w - right - 4} y={y(0.7) - 7} textAnchor="end" className="on-line">{w < 330 * em ? 'Probably luck' : 'Probably luck above this line'}</text>
+          <text x={w - right - 4} y={y(0.1) - 7} textAnchor="end" className="on-line">{w < 330 * em ? 'Looks real' : 'Looks real below this line'}</text>
           <m.circle initial={false} animate={{ cx: x(now.tried), cy: y(now.chance) }} transition={move} r={7} className="one-dot" />
         </LazyMotion>
         {ticks.map(t => <text key={t} x={x(t)} y={H - 26 * em} textAnchor={t === 1 ? 'start' : t === 10000 ? 'end' : 'middle'}>{t.toLocaleString('en-US')}</text>)}

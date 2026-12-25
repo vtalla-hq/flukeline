@@ -3,7 +3,7 @@ import { makeStage, settle, token } from './kit'
 
 /** Levels in yearly Sharpe. `top` is the highest value the picture has to show. */
 export interface Levels { water: number; post: number; ring: number; top: number }
-export interface Spots { water: number; post: number; ring: number; postX: number; left: number; right: number }
+export interface Spots { water: number; post: number; ring: number; postX: number; left: number; right: number; seaX: number; seaY: number }
 export interface Tank { set: (l: Levels, instant?: boolean) => void; size: () => void; paint: () => void; dispose: () => void }
 
 const SIDE = 4.4, HIGH = 6, CELLS = 44
@@ -20,13 +20,13 @@ export function tank(host: HTMLElement, canvas: HTMLCanvasElement, onSpots: (s: 
     if (i < CELLS && j < CELLS) { const a = i * side + j; index.push(a, a + 1, a + side, a + 1, a + side + 1, a + side) }
   }
   surface.setAttribute('position', new BufferAttribute(pos, 3)); surface.setIndex(index)
-  const top = new Mesh(surface, new MeshStandardMaterial({ roughness: 0.35, side: DoubleSide, transparent: true, opacity: 0.66 }))
+  const top = new Mesh(surface, new MeshStandardMaterial({ roughness: 0.35, side: DoubleSide, transparent: true, opacity: 0.5 }))
   // Walls follow the ripples along their top edge.
   const wallGeo = new BufferGeometry(), wallPos = new Float32Array(4 * side * 2 * 3), wallIndex: number[] = []
   for (let w = 0; w < 4; w++) for (let i = 0; i < CELLS; i++) { const a = (w * side + i) * 2; wallIndex.push(a, a + 1, a + 2, a + 1, a + 3, a + 2) }
   wallGeo.setAttribute('position', new BufferAttribute(wallPos, 3)); wallGeo.setIndex(wallIndex)
-  const walls = new Mesh(wallGeo, new MeshBasicMaterial({ transparent: true, opacity: 0.45, side: DoubleSide, depthWrite: false }))
-  const post = new Mesh(new CylinderGeometry(0.34, 0.34, 1, 48), new MeshStandardMaterial({ roughness: 0.5, emissiveIntensity: 0.55 }))
+  const walls = new Mesh(wallGeo, new MeshBasicMaterial({ transparent: true, opacity: 0.32, side: DoubleSide, depthWrite: false }))
+  const post = new Mesh(new CylinderGeometry(0.34, 0.34, 1, 48), new MeshStandardMaterial({ roughness: 0.5, emissiveIntensity: 0.8 }))
   const ring = new Mesh(new TorusGeometry(0.72, 0.035, 12, 72), new MeshStandardMaterial({ roughness: 0.6 }))
   ring.rotation.x = Math.PI / 2
   const frame = new LineSegments(new EdgesGeometry(new BoxGeometry(SIDE, 0.001, SIDE)), new LineBasicMaterial())
@@ -51,7 +51,9 @@ export function tank(host: HTMLElement, canvas: HTMLCanvasElement, onSpots: (s: 
     const k = HIGH / l.top, h = host.clientHeight, w = host.clientWidth
     const at = (x: number, y: number, z: number) => { const p = new Vector3(x, y, z).project(camera); return [(p.x + 1) / 2 * w, (1 - p.y) / 2 * h] as const }
     const post3 = at(0, Math.max(0, l.post) * k, 0)
-    onSpots({ water: at(SIDE / 2, l.water * k, SIDE / 2)[1], post: post3[1], postX: post3[0], ring: at(0, l.ring * k, 0)[1], left: at(-SIDE / 2, l.water * k, SIDE / 2)[0], right: at(SIDE / 2, l.water * k, SIDE / 2)[0] })
+    // Heights are all read at the middle of the block, where the post stands. Read at a corner, perspective would put them out of order.
+    const side = new Vector3().setFromMatrixColumn(camera.matrixWorld, 0).setY(0).setLength(1.75), sea = at(side.x, l.water * k, side.z)
+    onSpots({ water: at(0, l.water * k, 0)[1], post: post3[1], postX: post3[0], ring: at(0, l.ring * k, 0)[1], left: at(-SIDE / 2, l.water * k, SIDE / 2)[0], right: at(SIDE / 2, l.water * k, SIDE / 2)[0], seaX: sea[0], seaY: sea[1] })
   }
   const paint = () => {
     const c = (n: string) => token(n, host)
@@ -63,7 +65,7 @@ export function tank(host: HTMLElement, canvas: HTMLCanvasElement, onSpots: (s: 
     const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return
     s.renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = 26
     // Steps back until the block fits beside the labels, which need about 145px on the right at normal text size.
-    const room = 145 * (parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1), far = Math.max(19, 19 * 0.7 * h / Math.max(120, w - room))
+    const need = 145 * (parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1), room = w - need < 200 ? 0 : need, far = Math.max(19, 19 * 0.7 * h / Math.max(120, w - room))
     camera.setViewOffset(w, h, room / 2, 0, w, h)
     camera.position.set(far * 0.42, far * 0.3 + 3, far * 0.86); camera.lookAt(0, HIGH / 2 - 0.1, 0); camera.updateProjectionMatrix(); camera.updateMatrixWorld()
     spots(now); s.draw()

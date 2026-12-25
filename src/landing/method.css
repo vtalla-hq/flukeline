@@ -3,5 +3,5 @@
 .method section { display: grid; grid-template-columns: 1fr 2.1fr; gap: 18px clamp(28px, 6vw, 96px); } .method section > div { display: grid; gap: 18px; } .method section h2 { font-size: clamp(1.6rem, 2.6vw, 2.1rem); }
 .method caption { text-align: left; font-weight: 650; padding-bottom: 8px; font-size: 1.0625rem; } .method table { margin-bottom: 18px; } .method tbody th { font-weight: 500; }
 .means { margin: 0; display: grid; } .means div { display: grid; grid-template-columns: 1fr 1.8fr; gap: 6px 24px; padding-block: 12px; border-bottom: 1px solid var(--line); } .means dt { font-weight: 700; } .means dd { margin: 0; }
-.bad, .sources { display: grid; gap: 12px; } .bad li, .sources li { max-width: 62ch; }
+.bad, .sources { display: grid; gap: 12px; } .bad li, .sources li { max-width: 62ch; } .sources { gap: 0; } .sources a { display: inline-block; padding-block: 10px; }
 @media (max-width: 53.75em) { .method section, .means div { grid-template-columns: minmax(0, 1fr); } }

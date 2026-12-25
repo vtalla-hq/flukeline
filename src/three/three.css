@@ -2,6 +2,7 @@
 .tide canvas, .tide-flat, .tide-lead { position: absolute; inset: 0; width: 100%; height: 100%; }
 .tide canvas { opacity: 0; } .tide[data-solid] canvas { opacity: 1; } .tide[data-solid] .tide-flat { display: none; }
 .tide-post { fill: var(--one); } .tide-water { fill: var(--sea-mid); opacity: .72; } .tide-floor { stroke: var(--edge); } .tide-bar { stroke: var(--ink); stroke-width: 3; }
+.tide-list { display: grid; gap: 8px; margin-top: 12px; } .tide-list b { font: 700 1.25rem/1 var(--display); }
 .tide-lead { pointer-events: none; } .tide-lead path { stroke: var(--ink-2); fill: none; }
 .tide-tag { position: absolute; z-index: 1; transform: translateY(-50%); font-size: .875rem; line-height: 1.2; color: var(--ink); max-width: 7.75rem; background: var(--wash); border-radius: 4px; padding: 2px 4px; }
 .tide-tag b { font: 700 1.25rem/1 var(--display); display: block; }

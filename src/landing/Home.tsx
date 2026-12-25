@@ -29,10 +29,11 @@ function Demo() {
         <div aria-live="polite" className="hero-say">
           {moment === 'grow' ? <p><b>{count(CROWD)} strategies that trade at random.</b> None of them has an edge.</p>
             : moment === 'best' ? <p><b>The best one made {signed(first)} in a year.</b> It looks brilliant. It's a coin flip.</p>
+            : shown !== 'new' ? <p><b>Same strategy, next year.</b></p>
             : <p><b>Next year it made {signed(second)}.</b> {second < 0.05 ? 'The magic was never there.' : 'Lucky twice. It happens, so run it again.'}{past.length > 1 && ` Over ${past.length} runs, winners averaged ${signed(mean('first'))}, then ${signed(mean('second'))}.`}</p>}
         </div>
         {moment === 'new' ? <button className="btn" onClick={again}>Make another {count(CROWD)}</button> : <button className="btn" onClick={reveal} disabled={moment !== 'best'}>Show it new data</button>}
-        <p className="small quiet hero-note">Simulated. Each line is one strategy. The worst first years are at the front, the best at the back.</p>
+        <p className="small quiet hero-note">Simulated. Each line is one made-up strategy. The worst first years are at the front, the best at the back.</p>
       </div>
     </section>
   )
@@ -43,9 +44,9 @@ export const Home = () => (
     <Demo />
     <Drop />
     <section className="wrap proof" aria-labelledby="proof-title">
-      <h2 id="proof-title">We tested it on strategies where we knew the answer</h2>
+      <h2 id="proof-title">We tested it on <span style={{ whiteSpace: 'nowrap' }}>made-up</span> strategies, where we knew the answer</h2>
       <dl>
-        <div><dt>{percent(ACCURACY.plainFooled)}</dt><dd>of the time, the best of 200 worthless strategies passes the usual significance test. In {count(ACCURACY.bestOfRuns)} tries, none got a "looks real" here.</dd></div>
+        <div><dt>{percent(ACCURACY.plainFooled)}</dt><dd>of the time, the best of 200 worthless strategies passes the usual significance test. Flukeline was fooled 1 time in {count(ACCURACY.bestOfRuns / ACCURACY.oursFooled)}, always by the same kind of market: long good and bad spells.</dd></div>
         <div><dt>{percent(ACCURACY.caughtStrong)}</dt><dd>of strong real edges (Sharpe 2) are recognised with five years of data, if it was the first thing you tried.</dd></div>
         <div><dt>{percent(ACCURACY.caughtModest)}</dt><dd>of modest real edges (Sharpe 1) are. Being hard to fool means missing a lot, so "could easily be luck" doesn't mean it was.</dd></div>
       </dl>

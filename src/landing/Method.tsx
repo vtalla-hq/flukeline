@@ -5,7 +5,7 @@ import { count, percent } from '../app/words'
 import { mixture } from '../data/cells'
 import './method.css'
 
-type Cell = { kind: string; world?: World; edge?: number; years?: number; tried?: number; trades?: number; heldYears?: number; told?: boolean; versions?: number; rho?: number; runs: number; said: Record<'real' | 'maybe' | 'luck' | 'thin', number>; plain: number; pbo?: number }
+type Cell = { kind: string; per?: number; world?: World; edge?: number; years?: number; tried?: number; trades?: number; heldYears?: number; told?: boolean; versions?: number; rho?: number; runs: number; said: Record<'real' | 'maybe' | 'luck' | 'thin', number>; plain: number; pbo?: number }
 const cells = data.cells as unknown as Cell[], find = (q: Partial<Cell>) => cells.find(c => Object.entries(q).every(([k, v]) => c[k as keyof Cell] === v))
 const rate = (n: number, of: number) => (n === 0 ? `0 of ${count(of)}` : n / of < 0.01 ? percent(n / of, 2) : percent(n / of))
 const real = (c: Cell | undefined) => (c ? rate(c.said.real, c.runs) : '')
@@ -34,24 +34,27 @@ export function Method() {
       </div></section>
 
       <section><h2>What each verdict means</h2><div>
-        <dl className="means"><div><dt>Looks real</dt><dd>The chance of luck is 10% or less.</dd></div><div><dt>Could easily be luck</dt><dd>Between 10% and 70%. The evidence is mixed.</dd></div><div><dt>Probably luck</dt><dd>Over 70%, or the result is below the luck line, or it loses money.</dd></div><div><dt>Not enough data</dt><dd>Fewer than 30 results, or a record so short that even a strong strategy (Sharpe 2) would usually fail.</dd></div></dl>
+        <dl className="means"><div><dt>Looks real</dt><dd>The chance of luck is 10% or less.</dd></div><div><dt>Could easily be luck</dt><dd>Between 10% and 70%. The evidence is mixed.</dd></div><div><dt>Probably luck</dt><dd>Over 70%. Also anything below the luck line, unless it did well on data you kept back.</dd></div><div><dt>Not enough data</dt><dd>Fewer than 30 results, or a record so short that even a strong strategy (Sharpe 2) would usually fail.</dd></div><div><dt>No profit to explain</dt><dd>It loses money, so there's nothing to test.</dd></div></dl>
+        <p>They're checked in this order: no profit, under 30 results, looks real, below the luck line, too short, then the percentage. So a short record can say "not enough data" next to a high chance of luck.</p>
       </div></section>
 
       <section><h2>How often it's wrong</h2><div>
-        <p>We ran it on made-up strategies where we knew the truth. All of this is simulated, so treat it as a best case.</p>
+        <p>We ran it on made-up strategies where we knew the truth. All of this is simulated, so treat it as a best case. Unless it says otherwise, these are daily results.</p>
         <Table label="Strategies with no edge, five years: how often it says looks real" head={['Kind of market', 'First try', 'Best of 20', 'Best of 200', 'Usual t > 2 test, best of 200']} rows={(Object.keys(WORLDS) as World[]).map(w => [WORLDS[w], ...[1, 20, 200].map(tried => real(find({ kind: 'daily', world: w, edge: 0, years: 5, tried }))), (c => (c ? rate(c.plain, c.runs) : ''))(find({ kind: 'daily', world: w, edge: 0, years: 5, tried: 200 }))])} />
         <Table label="Real edges on a first try: how often it says looks real" head={['True yearly Sharpe', '1 year', '3 years', '5 years', '10 years']} rows={[0.5, 1, 2, 3].map(edge => [edge, ...[1, 3, 5, 10].map(years => real(find({ kind: 'daily', world: 'rough', edge, years, tried: 1 })))])} />
+        <Table label="Weekly and monthly results, first try: how often it says looks real" head={['Results', 'No edge, 5 years', 'Sharpe 2, 5 years', 'No edge, 10 years', 'Sharpe 2, 10 years']} rows={([[52, 'Weekly'], [12, 'Monthly']] as const).map(([per, name]) => [name, ...[[0, 5], [2, 5], [0, 10], [2, 10]].map(([edge, years]) => real(find({ kind: 'slow', per, edge, years })))])} />
         <Table label="Real edges hidden among 100 versions: how often it says looks real" head={['True yearly Sharpe', '3 years', '5 years', '10 years']} rows={[1, 2, 3].map(edge => [edge, ...[3, 5, 10].map(years => real(find({ kind: 'daily', world: 'rough', edge, years, tried: 100 })))])} />
         <Table label="Trade lists, 100 trades a year, true yearly Sharpe of 2: how often it says looks real" head={['Kind of trades', '40', '100', '300', '1,000']} rows={(['fat', 'crash'] as const).map(w => [WORLDS[w], ...[40, 100, 300, 1000].map(trades => real(find({ kind: 'trades', world: w, edge: 2, trades })))])} />
         <h3>Does the percentage mean what it says?</h3>
-        <p>We made {count(mix.runs)} searches where 1 in 10 ideas really worked, with 1 to 100 versions each. When it said "looks real", it was luck {count(mix.luck)} time{mix.luck === 1 ? '' : 's'} out of {count(mix.real)}.</p>
+        <p>We made {count(mix.runs)} searches where 1 in 10 ideas really worked, with 1 to 100 versions each. When it said "looks real", it was luck {count(mix.luck)} time{mix.luck === 1 ? '' : 's'} out of {count(mix.real)}. {count(mix.spells)} of those mistakes came from the market with long good and bad spells.</p>
         <Table label="Stated chance of luck against how often it was luck" head={['It said', 'It was luck', 'Cases']} rows={mix.bins.map(b => [percent(b.stated), percent(b.actual), count(b.n)])} />
-        <p>If only 2 in 100 ideas worked and you left the setting at 10, it would be too kind in the middle: results given about {percent(harsh.middle.stated)} were luck {percent(harsh.middle.actual)} of the time. "Looks real" still held up, with {count(harsh.luck)} wrong out of {count(harsh.real)}.</p>
+        <p>If only 2 in 100 ideas worked and you left the setting at 10, it would be far too kind. {count(harsh.luck)} of {count(harsh.real)} "looks real" verdicts were luck, and results given about {percent(harsh.middle.stated)} were luck {percent(harsh.middle.actual)} of the time. If you think your odds are worse than 1 in 10, change the setting.</p>
       </div></section>
 
       <section><h2>Where it does badly</h2><div>
         <ul className="bad">
           <li><b>It misses modest edges.</b> A true Sharpe of 1 over five years is recognised only {real(find({ kind: 'daily', world: 'rough', edge: 1, years: 5, tried: 1 }))} of the time, and called "probably luck" {rate(find({ kind: 'daily', world: 'rough', edge: 1, years: 5, tried: 1 })!.said.luck, 4000)} of the time.</li>
+          <li><b>Long good and bad spells fool it.</b> When a market drifts one way for weeks or months, luck looks like skill. With no edge at all, those strategies got "looks real" {real(find({ kind: 'daily', world: 'regime', edge: 0, years: 5, tried: 1 }))} of the time on a first try, and {real(find({ kind: 'daily', world: 'regime', edge: 0, years: 5, tried: 200 }))} as the best of 200.</li>
           <li><b>It can't see mistakes.</b> A rule that peeks at future prices gives a huge, steady profit that isn't luck. We flag results that look too good, but a results file can't prove a peek.</li>
           <li><b>It believes your count.</b> Say 1 when you tried 500 and it will be fooled. So will you.</li>
           <li><b>It judges the past.</b> Real edges fade. A good verdict says nothing about next year.</li>
@@ -61,7 +64,7 @@ export function Method() {
       </div></section>
 
       <section><h2>Extra tests for several versions</h2><div>
-        <p>One set of returns can't tell you whether your search was overfitted. That needs the results of every version. If you upload them side by side, we add two tests: how often the best version on one half is below average on the other (the probability of backtest overfitting), and Hansen's test of whether the best one beats the whole search.</p>
+        <p>One set of returns can't tell you whether your search was overfitted. That needs the results of every version. If you upload them side by side, we add two tests: how often the best version on one half is no better than the middle of the pack on the other (the probability of backtest overfitting), and Hansen's test of whether the best one beats the whole search.</p>
       </div></section>
 
       <section><h2>Sources</h2><div>
