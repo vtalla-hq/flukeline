@@ -64,8 +64,13 @@ function splitPastedNumbers(trimmed: string): string[] {
     .filter(Boolean)
 }
 
+const DATED_LINE = /^(\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}(?:[ T]\d{1,2}:\d{2}(?::\d{2})?)?)\s+(\S+)$/
+
 export function parsePastedTableOrList(text: string, mapping?: Mapping): Parsed {
-  const trimmed = text.trim()
+  let trimmed = text.trim()
+  // "2024-01-02 0.4%" on each line: a date, a space, a number.
+  const raw = trimmed.split(/\r?\n/).map((l) => l.trim()).filter(Boolean), dated = raw.filter((l) => DATED_LINE.test(l))
+  if (raw.length >= 2 && dated.length >= raw.length * 0.8) trimmed = dated.map((l) => l.replace(DATED_LINE, '$1\t$2')).join('\n')
   if (!trimmed) {
     throw new ImportError('Nothing was pasted. Paste some numbers or a table to get started.')
   }

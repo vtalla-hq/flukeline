@@ -22,6 +22,16 @@ function shouldReverseChronology(times: readonly (number | null)[]): boolean {
   return desc > 0 && desc > asc * 3
 }
 
+/** Turns a running total return into account value, so 0.25 (or 25%) becomes 1.25. Money stays as it is. */
+const level = (v: number, unit: Mapping['unit']) => (unit === 'money' ? v : 1 + v / (unit === 'percent' ? 100 : 1))
+
+/** Some cells say "0.61%" and others "0.0061". True when the ones with no sign are clearly fractions. */
+function mixedPercent(cells: readonly string[], decimal: 'dot' | 'comma'): boolean {
+  const size = (list: string[]) => { const v = list.map((c) => Math.abs(parseNumber(c, decimal) ?? 0)).filter((x) => x > 0).sort((a, b) => a - b); return v[v.length >> 1] ?? 0 }
+  const signed = size(cells.filter((c) => c.includes('%'))), bare = size(cells.filter((c) => !c.includes('%')))
+  return signed > 0 && bare > 0 && bare < signed / 10
+}
+
 export function parsePlainTable(
   rawRows: readonly string[][],
   explicitMapping?: Mapping,
@@ -110,6 +120,14 @@ export function parsePlainTable(
       for (let k = 0; k < variantCols.length; k++) rawCols[k]!.push(parsedVals[k]!)
     }
 
+    // A row with a bad date has to go before moves are worked out, or the move into it is lost.
+    const undated = mapping.date === null ? 0 : times.filter((t) => t === null).length
+    if (undated > 0 && undated < times.length / 2) {
+      const keep = times.map((t) => t !== null)
+      for (const col of rawCols) col.splice(0, col.length, ...col.filter((_, i) => keep[i]))
+      times.splice(0, times.length, ...times.filter((t) => t !== null))
+      notes.push(`Left out ${undated} ${undated === 1 ? 'row' : 'rows'} with no readable date.`)
+    }
     if (times.length === 0) {
       throw new ImportError("Couldn't find any complete rows across the strategy columns.")
     }
@@ -134,9 +152,9 @@ export function parsePlainTable(
         let ok = true
         const stepRets: number[] = []
         for (let k = 0; k < variantCols.length; k++) {
-          const prev = rawCols[k]![i - 1]!
+          const prev = level(rawCols[k]![i - 1]!, mapping.unit)
           if (prev <= 0) { ok = false; break }
-          stepRets.push((rawCols[k]![i]! - prev) / prev)
+          stepRets.push(level(rawCols[k]![i]!, mapping.unit) / prev - 1)
         }
         if (ok) {
           retTimes.push(times[i]!)
@@ -144,7 +162,7 @@ export function parsePlainTable(
         }
       }
       variantsObj = { names, times: retTimes, columns: retCols }
-      points = times.map((t, i) => ({ t, v: rawCols[0]![i]! }))
+      points = times.map((t, i) => ({ t, v: level(rawCols[0]![i]!, mapping.unit) }))
     }
 
     if (skipped > 0) notes.push(`Skipped ${skipped} ${skipped === 1 ? 'row' : 'rows'} with missing values.`)
@@ -217,17 +235,22 @@ export function parsePlainTable(
 
   const points: Point[] = []
   const div = mapping.kind === 'returns' && mapping.unit === 'percent' ? 100 : 1
+  const mixed = div === 100 && mixedPercent(dataRows.map((r) => r[mapping.value] ?? ''), dec)
+  if (mixed) notes.push('Some values have a % sign and some are plain fractions. Each was read its own way, so check the total looks right.')
+  let copies = 0
   for (let r = 0; r < dataRows.length; r++) {
     const row = dataRows[r]!
     const v = parseNumber(row[mapping.value] ?? '', dec)
     if (v === null) { skipped++; continue }
+    if (mapping.date !== null && r > 0 && v !== 0 && row.every((c, i) => c === dataRows[r - 1]![i])) { copies++; continue }
     points.push({
       t: mapping.date !== null ? parseDate(row[mapping.date] ?? '', mapping.dateOrder) : null,
-      v: v / div,
+      v: mapping.kind === 'equity' ? level(v, mapping.unit) : v / (mixed && !(row[mapping.value] ?? '').includes('%') ? 1 : div),
     })
   }
 
   if (points.length === 0) throw new ImportError("Couldn't find any usable numbers in that file.")
+  if (copies > 0) notes.push(`${copies} ${copies === 1 ? 'row is an exact copy' : 'rows are exact copies'} of the row before. We counted ${copies === 1 ? 'it' : 'them'} once.`)
   if (mapping.date !== null && shouldReverseChronology(points.map((p) => p.t))) points.reverse()
   if (skipped > 0) notes.push(`Skipped ${skipped} ${skipped === 1 ? 'row' : 'rows'} with a missing or unreadable value.`)
 
@@ -239,7 +262,7 @@ export function parsePlainTable(
     points,
     variants: null,
     startingBalance: mapping.kind === 'equity' ? points[0]!.v : null,
-    currency: mapping.kind === 'equity' ? currency : null,
+    currency: mapping.kind === 'equity' && mapping.unit === 'money' ? currency : null,
     notes,
     table,
     mapping,

@@ -31,7 +31,7 @@ export interface Mapping {
   date: number | null
   /** Column holding the value. */
   value: number
-  /** What the value column is. `money` only makes sense for trades and equity. */
+  /** What the value column is. For equity, `money` is account value; a fraction or percent is a running total return. */
   unit: 'fraction' | 'percent' | 'money'
   dateOrder: DateOrder
   /** True when every numeric column is a separate version of the strategy. Only for returns and equity. */

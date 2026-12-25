@@ -183,7 +183,8 @@ export function parseText(text: string, mapping?: Mapping): Parsed {
     }
     return parsePastedTableOrList(clean)
   } catch (err) {
-    if (err instanceof ImportError) throw err
+    if (err instanceof ImportError && !/numeric column|usable numbers/.test(err.message)) throw err
+    if (err instanceof ImportError) throw new ImportError("We couldn't read numbers in what you pasted. Put one result on each line, like 0.4% or -1.1%.")
     throw new ImportError("Couldn't read what you pasted. Try pasting a plain list of numbers or a CSV table.")
   }
 }
