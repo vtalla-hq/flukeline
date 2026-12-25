@@ -1,5 +1,6 @@
-/** Writes the made-up example files in public/examples. Run with `npx vite-node scripts/examples.ts`. */
-import { mkdirSync, writeFileSync } from 'node:fs'
+/** Writes the made-up example files in public/examples. Run with `npm run samples`. */
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { parseFile } from '../src/import'
 import { normals, rng } from '../src/engine/random'
 import { noise, track } from '../src/engine/simulate'
 import { moments } from '../src/engine/stats'
@@ -43,4 +44,48 @@ const csv = (name: string, head: string, rows: string[]) => writeFileSync(`publi
   const cols = Array.from({ length: 24 }, () => { const own = noise('fat', n, r); return own.map((x, i) => (Math.sqrt(0.5) * x + Math.sqrt(0.5) * shared[i]!) * 0.008) })
   const names = cols.map((_, i) => `fast ${5 + (i % 6) * 5} slow ${50 + Math.floor(i / 6) * 50}`)
   csv('24-versions.csv', `date,${names.join(',')}`, d.map((t, i) => `${t},${cols.map(c => c[i]!.toFixed(6)).join(',')}`))
+}
+/** Trades in the shape of a plain journal: entry, exit and profit in dollars. */
+function journal(name: string, from: string, days: number, count: number, pnl: (i: number, when: number) => number) {
+  const d = weekdays(from, days), rows: string[] = []
+  for (let i = 0; i < count; i++) { const a = Math.floor(i * (days - 1) / count); rows.push(`${d[a]} 10:00,${d[a]} 15:30,${pnl(i, a / days).toFixed(2)}`) }
+  csv(name, 'Entry time,Exit time,Profit', rows)
+}
+{ // Buys dips. A modest true edge, found after a few tries: the kind of case nobody can settle.
+  const x = noise('fat', 420, rng(64)); journal('dip-buyer.csv', '2021-01-04', 1040, 420, i => x[i]! * 180 + 15)
+}
+{ // Takes small profits quickly and lets losers run. The average is truly zero before any luck.
+  const r = rng(8), z = normals(r); journal('grid-scalper.csv', '2023-01-02', 520, 600, () => (r() < 0.975 ? 42 + z() * 14 : -1400 - Math.abs(z()) * 298))
+}
+{ // Noise, plus five huge days that make all of the money.
+  const n = 1095, r = rng(29), x = noise('rough', n, r), d = weekdays('2021-01-04', n), big = [212, 405, 406, 611, 874]
+  csv('crypto-momentum.csv', 'date,return', d.map((t, i) => `${t},${(x[i]! * 0.016 - 0.0004 + (big.includes(i) ? 0.19 : 0)).toFixed(6)}`))
+}
+{ // Many small trades with a real pattern that is smaller than the cost of trading it.
+  const x = noise('fat', 1500, rng(41)); journal('opening-breakout.csv', '2020-01-06', 1500, 1500, i => x[i]! * 38 + 4.2)
+}
+{ // A real edge that stops halfway.
+  const n = 1512, x = noise('fat', n, rng(2)), d = weekdays('2019-01-07', n)
+  let v = 50_000
+  csv('stopped-working.csv', 'date,equity', d.map((t, i) => { v *= 1 + (x[i]! + (i < n / 2 ? 0.17 : -0.03)) * 0.008; return `${t},${v.toFixed(2)}` }))
+}
+{ // A true yearly Sharpe of 1.8, with the last quarter kept back.
+  const n = 1512, x = track('fat', n, 1.8, rng(75)), d = weekdays('2019-06-03', n)
+  csv('kept-a-year-back.csv', 'date,return', d.map((t, i) => `${t},${(x[i]! * 0.006).toFixed(6)}`))
+}
+{ // Loses a little on average.
+  const x = noise('fat', 260, rng(88)); journal('news-fader.csv', '2023-06-05', 520, 260, i => x[i]! * 150 - 14)
+}
+
+{ // Small line previews for the front page, drawn from the files themselves.
+  const out: Record<string, number[]> = {}
+  for (const f of readdirSync('public/examples')) {
+    const p = parseFile(readFileSync(`public/examples/${f}`), f), v: number[] = [0]
+    if (p.kind === 'trades') for (const t of p.trades) v.push(v.at(-1)! + t.pnl!)
+    else if (p.kind === 'equity') { v.length = 0; for (const x of p.points) v.push(x.v) }
+    // Several versions: show the one that did best, as the verdict does.
+    else { const cols = p.variants?.columns ?? [p.points.map(x => x.v)], best = cols.reduce((a, b) => (moments(b).sharpe > moments(a).sharpe ? b : a)); for (const x of best) v.push((1 + v.at(-1)!) * (1 + x) - 1) }
+    const lo = Math.min(...v), hi = Math.max(...v); out[f] = Array.from({ length: 60 }, (_, i) => Math.round((v[Math.round(i / 59 * (v.length - 1))]! - lo) / (hi - lo) * 100))
+  }
+  writeFileSync('src/data/previews.json', JSON.stringify(out) + '\n')
 }
