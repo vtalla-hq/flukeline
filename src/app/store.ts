@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { rejudge, SETTINGS, type Analysis, type Settings } from '../engine/analyze'
 import { NO_EXTRAS } from '../engine/prepare'
 import type { Mapping, Parsed } from '../import/types'
+import type { Sample } from '../data/samples'
 import { check, read, type Source } from './work'
 
 export interface State {
@@ -51,6 +52,16 @@ export async function open(source: Source, example: { name: string; settings: Pa
     void refresh()
     return true
   } catch (e) { if (mine === job) set({ busy: null, error: message(e) }); return false }
+}
+/** Opens a built-in sample and goes straight to its verdict. The answers come with it. */
+export async function openSample(s: Sample) {
+  let bytes: Uint8Array
+  try {
+    const r = await fetch(`${import.meta.env.BASE_URL}examples/${s.file}`)
+    if (!r.ok) throw new Error()
+    bytes = new Uint8Array(await r.arrayBuffer())
+  } catch { set({ error: "That sample wouldn't load. Check your connection and try again." }); go('#/start'); return }
+  if (await open({ name: s.file, bytes }, { name: s.name, settings: s.settings })) { go('#/result'); scrollTo(0, 0); document.getElementById('main')?.focus({ preventScroll: true }) }
 }
 export const openFile = async (file: File) => {
   if (file.size > 60 * 1024 * 1024) { job++; set({ busy: null, error: 'That file is over 60 MB. Export daily results or the trade list instead of every tick.' }); return false }

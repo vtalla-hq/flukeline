@@ -7,7 +7,8 @@ import { TWEAK_CORRELATION } from '../engine/luck'
 import { Tide } from '../three/Tide'
 import { Bars, FlipChart, LineChart, Note } from '../ui/charts'
 import { Pick, TriesSlider } from './Questions'
-import { change, refresh, useStore } from './store'
+import { SAMPLES } from '../data/samples'
+import { change, openSample, refresh, useStore } from './store'
 import { chanceText, count, day, headline, length, money, nextSteps, percent, gain, reasons, searching, sharpe, summary, takenOff } from './words'
 
 const Share = lazy(() => import('./Share').then(m => ({ default: m.Share })))
@@ -97,15 +98,16 @@ export function Result() {
   if (!a) return <main className="wrap stack" style={{ paddingBlock: 64, minHeight: '70vh' }}>{error ? <><h1 className="h-mid">We couldn't check this one</h1><p role="alert" className="alert">{error}</p><a className="btn" href="#/check">Go back and fix it</a></> : <p className="lead" role="status">Checking {count(parsed?.trades.length || parsed?.points.length || 0)} results</p>}</main>
   const s = a.sample, all = s.values.reduce<number[]>((o, x) => { const last = o[o.length - 1] ?? 0; o.push(s.unit === 'money' ? last + x : (1 + last) * (1 + x) - 1); return o }, [])
   const total = (v: number) => (s.unit === 'money' ? money(v, parsed?.currency ?? null) : gain(v)), off = takenOff(a, parsed?.currency ?? null)
-  const [similar, different] = a.chanceRange
+  const [similar, different] = a.chanceRange, at = SAMPLES.findIndex(x => x.name === example), sample = SAMPLES[at], next = SAMPLES[(at + 1) % SAMPLES.length]
   return (
     <main className="result" aria-busy={busy === 'checking'}>
       <section className="verdict">
         <div className="wrap verdict-grid">
           <div className="stack verdict-say" style={{ '--gap': '22px' } as React.CSSProperties}>
-            {example && <p className="flag">Made-up example: {example}</p>}
+            {example && <p className="flag">Made-up sample: {example}</p>}
             <div aria-live="polite" aria-atomic="true" className="stack" style={{ '--gap': '18px' } as React.CSSProperties}><LazyMotion features={domAnimation} strict><MotionConfig reducedMotion="user"><h1><m.span key={headline(a)} initial={{ opacity: 0, y: 36 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .5, ease: [.2, .8, .2, 1] }}>{headline(a)}</m.span></h1></MotionConfig></LazyMotion><p className="lead">{summary(a, store)}</p></div>
             <ul className="reasons">{reasons(a, store).map(r => <li key={r}>{r}</li>)}</ul>
+            {sample && <div className="truth"><p><b>How we made it.</b> {sample.truth}</p><button className="btn" disabled={busy === 'reading'} onClick={() => void openSample(next!)}>Next sample: {next!.name}</button></div>}
           </div>
           <Tide line={a.luckLine} mine={a.sharpe} bar={a.bar} tried={settings.tried} />
           <div className="verdict-tries"><TriesSlider label={guessedTries ? 'Versions tried (our guess)' : 'Versions tried'} /><p className="small">Be honest here. Each version you try is another chance for luck, so the water rises.</p></div>

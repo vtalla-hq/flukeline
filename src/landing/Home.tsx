@@ -4,9 +4,17 @@ import { ACCURACY } from '../data/accuracy'
 import { Crowd3D } from '../three/Crowd3D'
 import { CROWD, makeCrowd } from './crowd'
 import { Drop } from './Drop'
+import { Samples } from './Samples'
 import './home.css'
 
 const signed = (x: number) => `${x >= 0 ? '+' : ''}${percent(x)}`
+
+/** Scrolls to a part of this page and moves the keyboard there too. The address stays as it is, since # is used for pages. */
+const jump = (id: string) => (e: React.MouseEvent) => {
+  e.preventDefault()
+  document.getElementById(id)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  document.querySelector<HTMLElement>(`#${id} button`)?.focus({ preventScroll: true })
+}
 
 function Demo() {
   const [seed, setSeed] = useState(4), [moment, setMoment] = useState<'grow' | 'best' | 'new'>('grow'), [shown, setShown] = useState<'grow' | 'best' | 'new' | null>(null)
@@ -23,7 +31,7 @@ function Demo() {
       <div className="wrap hero-text">
         <h1 id="title">Good strategy, <br />or good luck?</h1>
         <p className="lead">Drop in your backtest and find out how likely it is that the profit was a fluke.</p>
-        <a className="btn solid" href="#check" onClick={e => { e.preventDefault(); document.getElementById('check')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); document.querySelector<HTMLElement>('#check .btn')?.focus({ preventScroll: true }) }}>Check my backtest</a>
+        <div className="hero-go"><a className="btn solid" href="#check" onClick={jump('check')}>Check my backtest</a><a className="btn" href="#samples" onClick={jump('samples')}>See samples</a></div>
       </div>
       <div className="wrap hero-demo">
         <div aria-live="polite" className="hero-say">
@@ -42,6 +50,7 @@ function Demo() {
 export const Home = () => (
   <main>
     <Demo />
+    <Samples />
     <Drop />
     <section className="wrap proof" aria-labelledby="proof-title">
       <h2 id="proof-title">We tested it on <span style={{ whiteSpace: 'nowrap' }}>made-up</span> strategies, where we knew the answer</h2>

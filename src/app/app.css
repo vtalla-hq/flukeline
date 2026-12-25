@@ -18,6 +18,7 @@
 .verdict-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 20px clamp(28px, 5vw, 80px); align-items: center; }
 .verdict-tries { grid-column: 1 / -1; display: grid; grid-template-columns: 1.1fr 1fr; gap: 12px clamp(28px, 5vw, 80px); align-items: center; }
 .verdict h1 { font-size: clamp(min(2.6rem, 12.5vw), 5.2vw, 4.4rem); } .verdict h1 span { display: inline-block; }
+.truth { display: grid; gap: 14px; justify-items: start; border-top: 1px solid var(--edge); padding-top: 18px; max-width: 54ch; }
 .verdict .flag { background: var(--ground); }
 .reasons { display: grid; gap: 10px; } .reasons li { padding-left: 20px; position: relative; max-width: 54ch; } .reasons li::before { content: ''; position: absolute; left: 0; top: .72em; width: 10px; height: 2px; background: var(--ink); }
 .two { display: grid; grid-template-columns: 1fr 1.5fr; gap: 28px clamp(28px, 6vw, 96px); align-items: start; }

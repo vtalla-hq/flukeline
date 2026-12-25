@@ -4,7 +4,7 @@ Good strategy, or good luck? Drop in a backtest and see how likely it is that th
 
 ![A thousand random strategies as a sea of lines, with the luckiest one in orange](docs/home.png)
 
-Everything runs in your browser. Files are never uploaded.
+Everything runs in your browser. Files are never uploaded. No file handy? The front page has 12 made-up strategies you can open in one click.
 
 ## What it does
 
@@ -88,6 +88,7 @@ npm run dev        # local site
 npm test           # maths, importers and wording
 npm run build      # typecheck and production build in dist/
 npm run calibrate  # rerun the accuracy simulations
+npm run samples    # rebuild the made-up samples
 ```
 
 Vite, React, TypeScript, Motion and three.js. No backend. The maths is in `src/engine`, the importers in `src/import`. `tests/copy.test.ts` fails if a number on the page drifts from the simulations.

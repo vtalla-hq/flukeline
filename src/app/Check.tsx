@@ -48,7 +48,7 @@ export function Check() {
     <main className="wrap check">
       <section className="stack" style={{ '--gap': '18px' } as React.CSSProperties} aria-labelledby="read-title">
         <h1 id="read-title" className="h-mid">Here's what we read</h1>
-        {example && <p className="flag">Made-up example: {example}</p>}
+        {example && <p className="flag">Made-up sample: {example}</p>}
         <p className="lead">{p.label}{source && source.name !== 'pasted' && !example ? `, ${source.name}` : ''}. {p.variants ? `${count(p.variants.names.length)} versions, ${count(p.variants.times.length)} rows each` : `${count(rows)} ${p.kind === 'trades' ? 'closed trades' : p.kind === 'equity' ? 'account values' : rows === 1 ? 'return' : 'returns'}`}{s ? s.times ? `, ${day(s.times[0]!)} to ${day(s.times[s.times.length - 1]!)}.` : `, no dates. We're counting that as about ${length(s.years)}.` : '.'}</p>
         {s && view.curve && <div style={{ width: '100%' }}>
           {view.first && <p className="small quiet">Showing the first version, {view.first}.</p>}

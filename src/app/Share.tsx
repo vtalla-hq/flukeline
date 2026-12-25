@@ -26,7 +26,7 @@ async function paint(canvas: HTMLCanvasElement, a: Analysis, line: string, examp
   g.fillStyle = '#07272d'; g.font = `700 30px ${text}`; g.fillText(`Yearly Sharpe ${sharpe(a.sharpe)}`, 64, at + 26)
   g.font = `400 26px ${text}`; g.fillStyle = '#23454b'; at = wrap(g, `${off ? `After taking off ${off}. ` : ''}Luck alone, from ${versions(a.settings.tried)}: ${sharpe(a.luckLine)}`, 64, at + 64, 650, 34)
   g.font = `700 30px ${display}`; g.fillStyle = '#07272d'; g.fillText('Flukeline', 64, H - 44)
-  g.font = `400 22px ${text}`; g.fillStyle = '#44636a'; g.fillText(example ? 'Made-up example, simulated data' : 'Judges evidence. Not trading advice.', 210, H - 45)
+  g.font = `400 22px ${text}`; g.fillStyle = '#44636a'; g.fillText(example ? 'Made-up sample, simulated data' : 'Judges evidence. Not trading advice.', 210, H - 45)
 }
 
 export function Share({ a, onClose }: { a: Analysis; onClose: () => void }) {
