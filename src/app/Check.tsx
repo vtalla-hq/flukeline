@@ -62,7 +62,7 @@ export function Check() {
       <section className="stack ask" aria-labelledby="ask-title" style={{ '--gap': '32px' } as React.CSSProperties}>
         <h2 id="ask-title">Three quick questions</h2>
         <Questions />
-        <div className="row"><a className="btn solid" href="#/result" aria-disabled={!!view.problem || !!error || undefined} onClick={e => { if (view.problem || error || !want()) e.preventDefault() }}>{busy === 'checking' ? 'Checking' : 'See the verdict'}</a><a className="btn plain" href="#/start">Use a different file</a></div>
+        <div className="row"><a className="btn solid" href="#/result" aria-disabled={!!view.problem || undefined} onClick={e => { if (view.problem || !want()) e.preventDefault() }}>{busy === 'checking' ? 'Checking' : 'See the verdict'}</a><a className="btn plain" href="#/start">Use a different file</a></div>
         {missing && <p role="alert" className="alert">Say how many versions you tried first, or press "No idea". It changes the answer more than anything else.</p>}
       </section>
     </main>

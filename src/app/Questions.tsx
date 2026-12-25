@@ -22,7 +22,7 @@ export function TriesSlider({ label }: { label: string }) {
     <div className="tries">
       <label htmlFor={id}>{label}</label>
       <input className="tries-box" type="text" inputMode="numeric" autoComplete="off" aria-label={`${label}, type a number`} aria-invalid={wrong || undefined} aria-describedby={wrong ? `${id}w` : undefined} placeholder="How many?" value={draft ?? (unanswered ? '' : String(settings.tried))}
-        onChange={e => { const text = e.target.value.replace(/[,\s]/g, ''), v = Number(text); setDraft(text); if (text && Number.isInteger(v) && v >= least) say(Math.min(1e6, v)) }} onBlur={() => setDraft(null)} />
+        onChange={e => { const text = e.target.value.replace(/[,\s]/g, ''), v = Number(text); setDraft(text); if (text && Number.isInteger(v) && v >= least) say(Math.min(1e6, v)) }} onBlur={() => { const left = draft; setTimeout(() => setDraft(d => (d === left ? null : d)), 250) }} />
       <input id={id} type="range" min={0} max={100} value={unanswered ? 0 : toSlider(settings.tried)} aria-valuetext={unanswered ? 'Not answered yet' : `${count(settings.tried)} versions`} onChange={e => { setDraft(null); say(Math.max(least, fromSlider(Number(e.target.value)))) }} />
       <div className="tries-ends small" aria-hidden="true">{[1, 10, 100, 1000, 10000].map((x, i) => <span key={x} style={{ '--at': i / 4 } as React.CSSProperties}>{count(x)}</span>)}</div>
       {wrong && <p id={`${id}w`} role="alert" className="small">Enter a whole number, {least > 1 ? `${count(least)} or more, since your file has that many` : '1 or more'}.</p>}

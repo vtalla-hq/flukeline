@@ -1,13 +1,13 @@
 import { domAnimation, LazyMotion, MotionConfig } from 'motion/react'
 import * as m from 'motion/react-m'
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { LUCK_AT, MIN_COUNT, REAL_AT, STRONG, type Analysis } from '../engine/analyze'
 import type { Status } from '../engine/checks'
 import { TWEAK_CORRELATION } from '../engine/luck'
 import { Tide } from '../three/Tide'
 import { Bars, FlipChart, LineChart, Note } from '../ui/charts'
 import { Pick, TriesSlider } from './Questions'
-import { change, useStore } from './store'
+import { change, refresh, useStore } from './store'
 import { chanceText, count, day, headline, length, money, nextSteps, percent, gain, reasons, searching, sharpe, summary, takenOff } from './words'
 
 const Share = lazy(() => import('./Share').then(m => ({ default: m.Share })))
@@ -93,6 +93,7 @@ function Maths({ a }: { a: Analysis }) {
 
 export function Result() {
   const store = useStore(), { analysis: a, parsed, settings, error, busy, example, guessedTries } = store, [sharing, setSharing] = useState(false)
+  useEffect(() => { if (!a && !busy && !error) void refresh() }, [a, busy, error])
   if (!a) return <main className="wrap stack" style={{ paddingBlock: 64, minHeight: '70vh' }}>{error ? <><h1 className="h-mid">We couldn't check this one</h1><p role="alert" className="alert">{error}</p><a className="btn" href="#/check">Go back and fix it</a></> : <p className="lead" role="status">Checking {count(parsed?.trades.length || parsed?.points.length || 0)} results</p>}</main>
   const s = a.sample, all = s.values.reduce<number[]>((o, x) => { const last = o[o.length - 1] ?? 0; o.push(s.unit === 'money' ? last + x : (1 + last) * (1 + x) - 1); return o }, [])
   const total = (v: number) => (s.unit === 'money' ? money(v, parsed?.currency ?? null) : gain(v)), off = takenOff(a, parsed?.currency ?? null)

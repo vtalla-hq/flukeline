@@ -64,10 +64,11 @@ export async function remap(mapping: Mapping) {
   try {
     const parsed = await read(state.source, mapping)
     if (mine !== job) return
-    // Costs were typed in the old unit, so they no longer mean anything.
-    set({ parsed, busy: null, settings: { ...state.settings, ...NO_EXTRAS } })
+    // Costs were typed in the old unit, so they no longer mean anything. A count that only came from the columns has to be asked again.
+    const many = parsed.variants?.names.length ?? 1, had = !!state.parsed?.variants
+    set({ parsed, busy: null, unanswered: parsed.variants ? false : state.unanswered || had, settings: { ...state.settings, ...NO_EXTRAS, tried: Math.max(state.settings.tried, many) } })
     void refresh()
-  } catch (e) { if (mine === job) set({ busy: null, error: message(e), analysis: null }) }
+  } catch (e) { if (mine === job) set({ busy: null, error: `${message(e)} We kept the last reading that worked.` }) }
 }
 export const editParsed = (p: Partial<Parsed>) => { if (state.parsed) { set({ parsed: { ...state.parsed, ...p } }); later() } }
 

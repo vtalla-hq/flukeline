@@ -15,7 +15,7 @@ export function Tide({ line, mine, bar, tried }: { line: number; mine: number; b
   const host = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), t3 = useRef<Tank | null>(null)
   const [solid, setSolid] = useState(false), [spots, setSpots] = useState<Spots | null>(null), [box, setBox] = useState({ w: 560, h: 420 })
   // Bars far above everything else would squash the picture, so they stop at the top edge.
-  const top = Math.max(1, Math.min(Math.max(line, mine, bar) * 1.12, Math.max(line, mine) * 5.5 || 3)), levels: Levels = { water: Math.max(0, line), post: Math.max(0, mine), ring: bar, top }
+  const top = Math.max(1, Math.min(Math.max(line, mine, bar) * 1.12, Math.max(line, mine) * 5.5 || 3)), levels: Levels = { water: Math.max(0, line), post: Math.max(0, mine), ring: Number.isFinite(bar) ? bar : top * 9, top }
   const latest = useRef(levels); latest.current = levels
 
   useEffect(() => {
@@ -46,7 +46,7 @@ export function Tide({ line, mine, bar, tried }: { line: number; mine: number; b
     <p className="tide-tag" data-of={key} style={{ left: lx, top: labels[key] }}><b className="num">{value}</b> {name}</p></>
   return (
     <div><figure className="tide" ref={host} data-solid={solid || undefined}>
-      <figcaption className="sr">{`Your yearly Sharpe is ${sharpe(mine)}. ${tried === 1 ? 'A single version' : `The best of ${tried} versions`} with no edge would typically reach ${sharpe(line)}. To look real, yours needs about ${sharpe(bar)}.`}</figcaption>
+      <figcaption className="sr">{`Your yearly Sharpe is ${sharpe(mine)}. ${tried === 1 ? 'A single version' : `The best of ${tried} versions`} with no edge would typically reach ${sharpe(line)}. ${Number.isFinite(bar) ? `To look real, yours needs about ${sharpe(bar)}.` : 'No Sharpe would look real yet on a record this short.'}`}</figcaption>
       <svg className="tide-flat" width={w} height={h} aria-hidden="true">
         <rect x={x0} y={y(levels.water)} width={x1 - x0} height={h - pad - y(levels.water)} className="tide-water" />
         <rect x={mid - 15} y={y(levels.post)} width={30} height={Math.max(2, h - pad - y(levels.post))} rx={4} className="tide-post" />
@@ -55,11 +55,11 @@ export function Tide({ line, mine, bar, tried }: { line: number; mine: number; b
       </svg>
       <canvas ref={canvas} aria-hidden="true" />
       {under ? null : <div aria-hidden="true">
-        {over ? <p className="tide-tag" data-of="bar" style={{ left: lx, top: labels.bar }}><b className="num">↑ {sharpe(bar)}</b> needed, off the top</p> : tag('bar', 'needed to look real', sharpe(bar), at.ring, at.postX + 34)}
+        {over ? <p className="tide-tag" data-of="bar" style={{ left: lx, top: labels.bar }}>{Number.isFinite(bar) ? <><b>↑ {sharpe(bar)}</b> needed, off the top</> : <><b>More data</b> no Sharpe is enough yet</>}</p> : tag('bar', 'needed to look real', sharpe(bar), at.ring, at.postX + 34)}
         {tag('mine', 'your Sharpe', sharpe(mine), at.post, at.postX + 12)}
         {levels.water > 0 ? tag('line', 'luck alone', sharpe(line), at.seaY, at.seaX) : <p className="tide-tag" data-of="line" style={{ left: lx, top: labels.line }}><b>0</b> luck alone</p>}
       </div>}
     </figure>
-    {under && <ul className="tide-list" aria-hidden="true"><li><b>{sharpe(mine)}</b> your Sharpe, the post</li><li><b>{sharpe(bar)}</b> needed to look real, the ring</li><li><b>{sharpe(line)}</b> luck alone, the water</li></ul>}</div>
+    {under && <ul className="tide-list" aria-hidden="true"><li><b>{sharpe(mine)}</b> your Sharpe, the post</li><li>{Number.isFinite(bar) ? <><b>{sharpe(bar)}</b> needed to look real, the ring</> : 'No Sharpe is enough yet'}</li><li><b>{sharpe(line)}</b> luck alone, the water</li></ul>}</div>
   )
 }
