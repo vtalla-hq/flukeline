@@ -1,0 +1,16 @@
+.chart { width: 100%; }
+.chart svg { display: block; overflow: visible; touch-action: pan-y; }
+.chart text { fill: var(--ink-2); font-size: .8125rem; }
+.chart-read { margin-bottom: 4px; } .chart-read b { font-size: 1.15rem; margin-right: 6px; }
+.one-line { fill: none; stroke: var(--one); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.sea-line { fill: none; stroke: var(--sea-mid); stroke-width: 2.5; stroke-linejoin: round; }
+.one-dot { fill: var(--one); stroke: var(--ground); stroke-width: 2; }
+.axis { stroke: var(--line); stroke-width: 1; }
+.hair { stroke: var(--ink-2); stroke-width: 1; }
+.washed { fill: var(--wash); }
+.bars { table-layout: fixed; }
+.bars th, .bars td { border: 0; padding: 5px 12px 5px 0; vertical-align: middle; font-weight: 500; }
+.bars th { width: 34%; overflow-wrap: break-word; } .bars td:last-child { width: 26%; padding-right: 0; text-align: right; font-weight: 650; }
+.bars td[aria-hidden] { position: relative; height: 28px; }
+.bars i { position: absolute; top: 6px; height: 16px; min-width: 2px; background: var(--sea-mid); border-radius: 0 4px 4px 0; }
+.bars i[data-neg] { border-radius: 4px 0 0 4px; } .bars i[data-one] { background: var(--one); }

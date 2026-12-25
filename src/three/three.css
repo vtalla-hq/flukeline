@@ -1,0 +1,9 @@
+.tide { position: relative; margin: 0; width: 100%; height: clamp(320px, 46vw, 500px); }
+.tide canvas, .tide-flat, .tide-lead { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tide canvas { opacity: 0; } .tide[data-solid] canvas { opacity: 1; } .tide[data-solid] .tide-flat { display: none; }
+.tide-post { fill: var(--one); } .tide-water { fill: var(--sea-mid); opacity: .72; } .tide-floor { stroke: var(--edge); } .tide-bar { stroke: var(--ink); stroke-width: 3; }
+.tide-lead { pointer-events: none; } .tide-lead path { stroke: var(--ink-2); fill: none; }
+.tide-tag { position: absolute; z-index: 1; transform: translateY(-50%); font-size: .875rem; line-height: 1.2; color: var(--ink); max-width: 124px; background: var(--wash); border-radius: 4px; padding: 2px 4px; }
+.tide-tag b { font: 700 1.25rem/1 var(--display); display: block; }
+.sea-host { position: absolute; inset: 0; } .sea-host canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sea-host .sea-3d { opacity: 0; } .sea-host[data-solid] .sea-3d { opacity: 1; } .sea-host[data-solid] .sea-flat { opacity: 0; }
