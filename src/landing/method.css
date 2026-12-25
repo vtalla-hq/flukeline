@@ -1,0 +1,7 @@
+.method { display: grid; gap: clamp(48px, 6vw, 88px); padding-top: clamp(20px, 3vw, 44px); }
+.method h1 { max-width: 14ch; font-size: clamp(min(2.4rem, 11vw), 5.4vw, 4.25rem); }
+.method section { display: grid; grid-template-columns: 1fr 2.1fr; gap: 18px clamp(28px, 6vw, 96px); } .method section > div { display: grid; gap: 18px; } .method section h2 { font-size: clamp(1.6rem, 2.6vw, 2.1rem); }
+.method caption { text-align: left; font-weight: 650; padding-bottom: 8px; font-size: 1.0625rem; } .method table { margin-bottom: 18px; } .method tbody th { font-weight: 500; }
+.means { margin: 0; display: grid; } .means div { display: grid; grid-template-columns: 1fr 1.8fr; gap: 6px 24px; padding-block: 12px; border-bottom: 1px solid var(--line); } .means dt { font-weight: 700; } .means dd { margin: 0; }
+.bad, .sources { display: grid; gap: 12px; } .bad li, .sources li { max-width: 62ch; }
+@media (max-width: 860px) { .method section, .means div { grid-template-columns: minmax(0, 1fr); } }

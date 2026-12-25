@@ -1,0 +1,25 @@
+.hero { position: relative; display: grid; isolation: isolate; }
+.hero-text { padding-top: clamp(20px, 4vw, 52px); display: grid; gap: 22px; justify-items: start; z-index: 1; }
+.hero-text .lead { max-width: 34ch; }
+.hero-sea { position: relative; height: clamp(300px, 50vw, 700px); margin-top: clamp(-430px, -27.5vw, -40px); color: var(--sea-mid); border-color: var(--one); z-index: 0; }
+.hero-sea canvas { color: var(--sea-mid); border-color: var(--one); }
+.hero-text { grid-row: 1; } .hero-sea { grid-row: 2; } .hero-demo { grid-row: 3; }
+.hero-demo { display: grid; grid-template-columns: 1fr auto; gap: 8px 32px; align-items: center; padding-block: 20px 56px; }
+.hero-say { min-height: 3.2em; display: flex; align-items: center; } .hero-say p { font-size: clamp(1.1rem, 1.7vw, 1.35rem); line-height: 1.4; max-width: 48ch; } .hero-say b { font-weight: 700; }
+.hero-note { grid-column: 1 / -1; }
+.drop { padding-block: clamp(48px, 7vw, 96px); transition: box-shadow .16s; } .drop[data-over] { box-shadow: inset 0 0 0 8px #fff; }
+.drop-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px clamp(32px, 7vw, 110px); align-items: start; }
+.drop form { width: 100%; } .drop textarea { background: rgb(0 0 0 / .16); border-color: rgb(255 255 255 / .7); color: #fff; resize: vertical; font-variant-numeric: tabular-nums; } .drop textarea::placeholder { color: #cfe6e3; opacity: 1; }
+.alert { background: var(--ground); color: var(--ink); padding: 14px 18px; border-radius: var(--r); font-weight: 550; border-left: 6px solid var(--one); }
+.examples { margin-top: clamp(40px, 5vw, 72px); display: grid; gap: 14px; }
+.examples ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); border-top: 1px solid rgb(255 255 255 / .45); }
+.examples li button { width: 100%; height: 100%; min-height: 76px; text-align: left; background: none; border: 0; border-bottom: 1px solid rgb(255 255 255 / .45); padding: 14px 16px 14px 0; display: grid; align-content: start; gap: 2px; }
+.examples li button:hover b { text-decoration: underline; } .examples li span { font-size: .9375rem; line-height: 1.35; }
+.examples summary { min-height: 44px; display: inline-flex; align-items: center; text-decoration: underline; text-underline-offset: .2em; }
+.examples dl { margin: 8px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px 40px; } .examples dt { font-weight: 700; } .examples dd { margin: 0; }
+.proof { padding-top: clamp(56px, 8vw, 112px); display: grid; gap: clamp(28px, 4vw, 48px); justify-items: start; } .proof h2 { max-width: 18ch; }
+.proof dl { margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px clamp(24px, 5vw, 72px); width: 100%; } .proof dt { font: 700 clamp(2.6rem, 6vw, 4.6rem)/1 var(--text); letter-spacing: -.03em; margin-bottom: 10px; } .proof dd { margin: 0; max-width: 36ch; }
+@media (max-width: 800px) {
+  .hero-sea { margin-top: -10px; height: clamp(290px, 86vw, 440px); }
+  .hero-demo { grid-template-columns: 1fr; justify-items: start; padding-bottom: 48px; } .drop-grid, .proof dl { grid-template-columns: 1fr; }
+}
